@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --color-navy: #0B3563;
+  --color-navy-deep: #072445;
+  --color-navy-muted: #1B4B82;
+  --color-navy-tint: #EDF3FA;
+  --color-gold: #F5B800;
+  --color-gold-hover: #DDA500;
+  --color-gold-deep: #8C6300;
+  --color-gold-tint: #FEF8E6;
+  --color-surface: #F8FAFC;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    background-color: #F8FAFC;
+    color: #0F172A;
+    caret-color: #0B3563;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: #F8FAFC;
+    color: #0F172A;
+    line-height: 1.6;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: #F5B800;
+    color: #072445;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0B3563;
+    outline-offset: 2px;
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.shadow-ambient {
+  box-shadow:
+    0 1px 2px rgba(11, 53, 99, 0.04),
+    0 8px 24px -8px rgba(11, 53, 99, 0.08);
+}
+
+.shadow-ambient-lg {
+  box-shadow:
+    0 2px 4px rgba(11, 53, 99, 0.04),
+    0 16px 36px -12px rgba(11, 53, 99, 0.14);
+}
+
+/* Ensure Leaflet map layers never overlap sticky navbar */
+.leaflet-pane {
+  z-index: 10 !important;
+}
+.leaflet-top,
+.leaflet-bottom {
+  z-index: 20 !important;
+}
+.leaflet-control-attribution {
+  font-size: 12px !important;
+  background: rgba(255, 255, 255, 0.9) !important;
+}
+
+/* Dedicated print layout for Wizard Checklist PDF */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0F172A !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-root {
+    display: block !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  #cek-syarat {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+}
