@@ -13,7 +13,7 @@ const PILL_SPRING = {
 /**
  * Adapted from 21st.dev component #45733
  * ("Floating Glassmorphic Navbar with Morphing Pill Indicator" by @themeocean)
- * Re-themed to ATR/BPN Light Mode Civic-Tech tokens (#0B3563, #F5B800, #F8FAFC).
+ * Re-themed to calm ATR/BPN Light Mode Civic-Tech.
  */
 export function Navbar() {
   const navItems = siteConfig.navigation.items;
@@ -102,21 +102,21 @@ export function Navbar() {
           className={`flex items-center justify-between gap-2 rounded-2xl border px-2.5 py-2 backdrop-blur-xl transition-[background-color,box-shadow,border-color] duration-200 lg:rounded-full lg:px-3 ${
             scrolled
               ? 'border-[#CBD5E1] bg-white/95 shadow-ambient-lg'
-              : 'border-[#E2E8F0] bg-white/88 shadow-ambient'
+              : 'border-[#E2E8F0] bg-white/90 shadow-ambient'
           }`}
         >
           <a
             href="#beranda"
             className="flex min-h-[44px] items-center gap-2.5 rounded-full py-1 pl-1 pr-2 text-left transition-opacity hover:opacity-90"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0B3563] text-[#F5B800]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0B3563] text-white">
               <Landmark className="h-4.5 w-4.5" aria-hidden="true" />
             </span>
             <span className="flex flex-col leading-tight">
               <span className="font-display text-sm font-bold text-[#0B3563]">
                 {siteConfig.institution.shortName}
               </span>
-              <span className="text-xs font-medium text-[#475569]">
+              <span className="text-xs font-medium text-[#64748B]">
                 {siteConfig.institution.shortSection}
               </span>
             </span>
@@ -150,14 +150,14 @@ export function Navbar() {
                         layoutId={`nav-pill-${desktopPillId}`}
                         aria-hidden="true"
                         transition={reduceMotion ? { duration: 0 } : PILL_SPRING}
-                        className="absolute inset-0 -z-10 rounded-full bg-[#EDF3FA]"
+                        className="absolute inset-0 -z-10 rounded-full bg-[#F1F5F9]"
                       />
                     )}
                     <span>{item.label}</span>
                     {isActive && (
                       <span
                         aria-hidden="true"
-                        className="ml-1.5 h-1.5 w-1.5 rounded-full bg-[#F5B800]"
+                        className="ml-1.5 h-1.5 w-1.5 rounded-full bg-[#0B3563]"
                       />
                     )}
                   </a>
@@ -171,9 +171,9 @@ export function Navbar() {
               href={siteConfig.links.surveiKepuasan}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0B3563] px-4 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#072445] active:scale-[0.98]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#F5B800] px-4 text-sm font-bold text-[#072445] transition-colors duration-150 hover:bg-[#FFCA2C] active:scale-[0.98]"
             >
-              <ClipboardCheck className="h-4 w-4 text-[#F5B800]" aria-hidden="true" />
+              <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
               <span>{siteConfig.navigation.ctaLabel}</span>
             </a>
           </div>
@@ -185,7 +185,7 @@ export function Navbar() {
             aria-expanded={menuOpen}
             aria-controls={panelId}
             aria-label={menuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[#0B3563] transition-colors hover:bg-[#EDF3FA] lg:hidden"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[#0B3563] transition-colors hover:bg-[#F1F5F9] lg:hidden"
           >
             <span aria-hidden="true" className="relative block h-3.5 w-5">
               <span
@@ -237,14 +237,14 @@ export function Navbar() {
                             layoutId={`nav-pill-${mobilePillId}`}
                             aria-hidden="true"
                             transition={reduceMotion ? { duration: 0 } : PILL_SPRING}
-                            className="absolute inset-0 -z-10 rounded-xl bg-[#EDF3FA]"
+                            className="absolute inset-0 -z-10 rounded-xl bg-[#F1F5F9]"
                           />
                         )}
                         <span>{item.label}</span>
                         {isActive && (
                           <span
                             aria-hidden="true"
-                            className="h-2 w-2 rounded-full bg-[#F5B800]"
+                            className="h-1.5 w-1.5 rounded-full bg-[#0B3563]"
                           />
                         )}
                       </a>
@@ -258,9 +258,9 @@ export function Navbar() {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setMenuOpen(false)}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#0B3563] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#072445]"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#F5B800] px-4 text-sm font-bold text-[#072445] transition-colors hover:bg-[#FFCA2C]"
                 >
-                  <ClipboardCheck className="h-4 w-4 text-[#F5B800]" aria-hidden="true" />
+                  <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
                   <span>{siteConfig.navigation.ctaLabel}</span>
                   <ExternalLink className="h-3.5 w-3.5 opacity-80" aria-hidden="true" />
                 </a>

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import L from 'leaflet';
 import JSZip from 'jszip';
 import shp from 'shpjs';
@@ -10,7 +11,6 @@ import {
   Compass,
   Download,
   ExternalLink,
-  FileArchive,
   FileDown,
   FileText,
   Layers,
@@ -102,7 +102,6 @@ function normalizeToFeatureCollection(raw: unknown): FeatureCollection | null {
     type?: string;
     features?: Feature[];
     geometry?: Geometry;
-    coordinates?: unknown;
   };
 
   if (candidate.type === 'FeatureCollection' && Array.isArray(candidate.features)) {
@@ -160,12 +159,18 @@ function hasValidWgs84Bounds(fc: FeatureCollection): boolean {
 }
 
 export function PolygonSection() {
+  const [activeTab, setActiveTab] = useState<'panduan' | 'cek'>('panduan');
   const [basemap, setBasemap] = useState<'road' | 'satellite'>('road');
   const [isDragging, setIsDragging] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [result, setResult] = useState<PolygonCheckResult | null>(null);
+  const [activeGeoJson, setActiveGeoJson] = useState<FeatureCollection | null>(
+    null,
+  );
 
+  const tabPillId = useId();
+  const reduceMotion = useReducedMotion() ?? false;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -173,10 +178,13 @@ export function PolygonSection() {
   const satelliteLayerRef = useRef<L.TileLayer | null>(null);
   const geoLayerRef = useRef<L.GeoJSON | null>(null);
 
-  // Initialize Leaflet map safely in React 19 StrictMode
+  const showMap = activeTab === 'cek' && result !== null;
+
+  // Mount Leaflet map ONLY after user uploads a file or clicks sample polygon
   useEffect(() => {
+    if (!showMap) return;
     const container = mapContainerRef.current;
-    if (!container || mapRef.current) return;
+    if (!container) return;
 
     const { lat, lng } = siteConfig.institution.coordinates;
     const map = L.map(container, {
@@ -201,13 +209,17 @@ export function PolygonSection() {
       },
     );
 
-    road.addTo(map);
+    if (basemap === 'road') {
+      road.addTo(map);
+    } else {
+      satellite.addTo(map);
+    }
 
     const officeIcon = L.divIcon({
       className: '',
-      html: `<div style="width:28px;height:28px;border-radius:9999px;background:#0B3563;border:3px solid #F5B800;box-shadow:0 4px 12px rgba(7,36,69,0.35);display:flex;align-items:center;justify-content:center;"><span style="width:8px;height:8px;border-radius:9999px;background:#F5B800;"></span></div>`,
-      iconSize: [28, 28],
-      iconAnchor: [14, 14],
+      html: `<div style="width:26px;height:26px;border-radius:9999px;background:#0B3563;border:3px solid #F5B800;box-shadow:0 4px 12px rgba(7,36,69,0.3);display:flex;align-items:center;justify-content:center;"><span style="width:7px;height:7px;border-radius:9999px;background:#F5B800;"></span></div>`,
+      iconSize: [26, 26],
+      iconAnchor: [13, 13],
     });
 
     L.marker([lat, lng], { icon: officeIcon })
@@ -220,14 +232,19 @@ export function PolygonSection() {
     roadLayerRef.current = road;
     satelliteLayerRef.current = satellite;
 
+    const rafId = window.requestAnimationFrame(() => {
+      map.invalidateSize();
+    });
+
     return () => {
+      window.cancelAnimationFrame(rafId);
       map.remove();
       mapRef.current = null;
       roadLayerRef.current = null;
       satelliteLayerRef.current = null;
       geoLayerRef.current = null;
     };
-  }, []);
+  }, [showMap]);
 
   // Switch basemap cleanly
   useEffect(() => {
@@ -245,21 +262,24 @@ export function PolygonSection() {
     }
   }, [basemap]);
 
-  const renderGeoJsonOnMap = useCallback((fc: FeatureCollection) => {
+  // Render active GeoJSON polygon whenever map is mounted and data changes
+  useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
+    if (!map || !showMap) return;
 
     if (geoLayerRef.current) {
       map.removeLayer(geoLayerRef.current);
       geoLayerRef.current = null;
     }
 
-    const layer = L.geoJSON(fc, {
+    if (!activeGeoJson) return;
+
+    const layer = L.geoJSON(activeGeoJson, {
       style: {
         color: '#0B3563',
         weight: 2.5,
         fillColor: '#F5B800',
-        fillOpacity: 0.34,
+        fillOpacity: 0.32,
       },
     }).addTo(map);
 
@@ -268,124 +288,97 @@ export function PolygonSection() {
     if (bounds.isValid()) {
       map.fitBounds(bounds, { padding: [36, 36], maxZoom: 17 });
     }
-  }, []);
+  }, [activeGeoJson, showMap]);
 
   const resetChecker = useCallback(() => {
     setResult(null);
+    setActiveGeoJson(null);
     setErrorMsg(null);
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
-    const map = mapRef.current;
-    if (map) {
-      if (geoLayerRef.current) {
-        map.removeLayer(geoLayerRef.current);
-        geoLayerRef.current = null;
-      }
-      const { lat, lng } = siteConfig.institution.coordinates;
-      map.setView([lat, lng], 13);
-    }
   }, []);
 
-  const processFile = useCallback(
-    async (file: File) => {
-      setErrorMsg(null);
-      setIsProcessing(true);
+  const processFile = useCallback(async (file: File) => {
+    setErrorMsg(null);
+    setIsProcessing(true);
 
-      const lower = file.name.toLowerCase();
-      const isZip = lower.endsWith('.zip');
-      const isGeoJson = lower.endsWith('.geojson') || lower.endsWith('.json');
+    const lower = file.name.toLowerCase();
+    const isZip = lower.endsWith('.zip');
+    const isGeoJson = lower.endsWith('.geojson') || lower.endsWith('.json');
 
-      if (!isZip && !isGeoJson) {
-        setIsProcessing(false);
-        setErrorMsg(
-          'Format file belum didukung. Unggah file Shapefile terkompresi (.zip) atau .geojson.',
-        );
-        return;
-      }
+    if (!isZip && !isGeoJson) {
+      setIsProcessing(false);
+      setErrorMsg(
+        'Format belum didukung. Unggah file Shapefile (.zip) atau .geojson.',
+      );
+      return;
+    }
 
-      const sizeOk = file.size <= siteConfig.polygon.checker.maxSizeBytes;
+    const sizeOk = file.size <= siteConfig.polygon.checker.maxSizeBytes;
 
-      if (file.size > 15 * 1024 * 1024) {
-        setIsProcessing(false);
-        setErrorMsg(
-          `Ukuran file (${formatFileSize(file.size)}) terlalu besar untuk diproses. Batas maksimal unggah OSS-RBA adalah 2 MB.`,
-        );
-        return;
-      }
+    if (file.size > 15 * 1024 * 1024) {
+      setIsProcessing(false);
+      setErrorMsg(
+        `Ukuran file (${formatFileSize(file.size)}) terlalu besar. Batas maksimal unggah OSS-RBA adalah 2 MB.`,
+      );
+      return;
+    }
 
-      try {
-        if (isZip) {
-          const buffer = await file.arrayBuffer();
-          const zip = await JSZip.loadAsync(buffer);
-          const foundExts = new Set<string>();
+    try {
+      if (isZip) {
+        const buffer = await file.arrayBuffer();
+        const zip = await JSZip.loadAsync(buffer);
+        const foundExts = new Set<string>();
 
-          zip.forEach((relativePath, entry) => {
-            if (entry.dir) return;
-            if (relativePath.startsWith('__MACOSX/')) return;
-            const dotIndex = relativePath.lastIndexOf('.');
-            if (dotIndex !== -1) {
-              foundExts.add(relativePath.slice(dotIndex).toLowerCase());
-            }
+        zip.forEach((relativePath, entry) => {
+          if (entry.dir) return;
+          if (relativePath.startsWith('__MACOSX/')) return;
+          const dotIndex = relativePath.lastIndexOf('.');
+          if (dotIndex !== -1) {
+            foundExts.add(relativePath.slice(dotIndex).toLowerCase());
+          }
+        });
+
+        const components: ComponentPresence[] =
+          siteConfig.polygon.checker.requiredExtensions.map((ext) => ({
+            ext,
+            found: foundExts.has(ext),
+          }));
+        const allComponentsOk = components.every((c) => c.found);
+        const hasShp = foundExts.has('.shp');
+
+        if (!hasShp) {
+          setActiveGeoJson(null);
+          setResult({
+            fileName: file.name,
+            fileType: 'zip',
+            fileSizeBytes: file.size,
+            sizeOk,
+            components,
+            allComponentsOk: false,
+            featureCount: 0,
+            areaSqm: 0,
+            areaHa: 0,
+            warning:
+              'File .shp tidak ditemukan di dalam arsip ZIP. Pastikan 5 komponen SHP dikompresi langsung ke format .zip.',
           });
+          setIsProcessing(false);
+          return;
+        }
 
-          const components: ComponentPresence[] =
-            siteConfig.polygon.checker.requiredExtensions.map((ext) => ({
-              ext,
-              found: foundExts.has(ext),
-            }));
-          const allComponentsOk = components.every((c) => c.found);
-          const hasShp = foundExts.has('.shp');
+        const parsed = await shp(buffer);
+        const fc = normalizeToFeatureCollection(parsed);
+        if (!fc || fc.features.length === 0) {
+          setErrorMsg(
+            'Arsip ZIP terbaca, tetapi tidak ditemukan geometri poligon yang valid di dalamnya.',
+          );
+          setIsProcessing(false);
+          return;
+        }
 
-          if (!hasShp) {
-            setResult({
-              fileName: file.name,
-              fileType: 'zip',
-              fileSizeBytes: file.size,
-              sizeOk,
-              components,
-              allComponentsOk: false,
-              featureCount: 0,
-              areaSqm: 0,
-              areaHa: 0,
-              warning:
-                'File .shp tidak ditemukan di dalam arsip ZIP. Pastikan 5 file komponen SHP dikompresi langsung ke format .zip.',
-            });
-            setIsProcessing(false);
-            return;
-          }
-
-          const parsed = await shp(buffer);
-          const fc = normalizeToFeatureCollection(parsed);
-          if (!fc || fc.features.length === 0) {
-            setErrorMsg(
-              'Arsip ZIP berhasil dibaca, tetapi tidak ditemukan geometri poligon yang valid di dalamnya.',
-            );
-            setIsProcessing(false);
-            return;
-          }
-
-          if (!hasValidWgs84Bounds(fc)) {
-            setResult({
-              fileName: file.name,
-              fileType: 'zip',
-              fileSizeBytes: file.size,
-              sizeOk,
-              components,
-              allComponentsOk,
-              featureCount: fc.features.length,
-              areaSqm: 0,
-              areaHa: 0,
-              warning:
-                'Sistem koordinat tidak dapat diproyeksikan ke peta. Pastikan file .prj disertakan dan menggunakan WGS 84 (EPSG:4326) atau proyeksi UTM resmi yang dikenali.',
-            });
-            setIsProcessing(false);
-            return;
-          }
-
-          const areaSqm = turfArea(fc);
-          renderGeoJsonOnMap(fc);
-
+        if (!hasValidWgs84Bounds(fc)) {
+          setActiveGeoJson(null);
           setResult({
             fileName: file.name,
             fileType: 'zip',
@@ -394,66 +387,82 @@ export function PolygonSection() {
             components,
             allComponentsOk,
             featureCount: fc.features.length,
-            areaSqm,
-            areaHa: areaSqm / 10_000,
-            warning: !allComponentsOk
-              ? 'Sebagian dari 5 komponen wajib SHP belum lengkap. Lengkapi seluruh komponen (.shp, .shx, .dbf, .prj, .cpg) sesuai panduan resmi sebelum unggah ke OSS.'
-              : !sizeOk
-                ? 'Ukuran file melebihi batas 2 MB. Sederhanakan vertex poligon atau pisahkan lampiran agar di bawah 2 MB.'
-                : undefined,
+            areaSqm: 0,
+            areaHa: 0,
+            warning:
+              'Sistem koordinat tidak dapat diproyeksikan. Pastikan file .prj disertakan dan menggunakan WGS 84 (EPSG:4326) atau proyeksi resmi.',
           });
-        } else {
-          const text = await file.text();
-          const json = JSON.parse(text);
-          const fc = normalizeToFeatureCollection(json);
-          if (!fc || fc.features.length === 0) {
-            setErrorMsg(
-              'Struktur file GeoJSON tidak valid atau tidak memuat fitur poligon.',
-            );
-            setIsProcessing(false);
-            return;
-          }
-
-          if (!hasValidWgs84Bounds(fc)) {
-            setErrorMsg(
-              'Koordinat GeoJSON berada di luar rentang geografis WGS 84 (EPSG:4326).',
-            );
-            setIsProcessing(false);
-            return;
-          }
-
-          const areaSqm = turfArea(fc);
-          renderGeoJsonOnMap(fc);
-
-          setResult({
-            fileName: file.name,
-            fileType: 'geojson',
-            fileSizeBytes: file.size,
-            sizeOk,
-            allComponentsOk: true,
-            featureCount: fc.features.length,
-            areaSqm,
-            areaHa: areaSqm / 10_000,
-            warning: !sizeOk
-              ? 'Ukuran file melebihi 2 MB. Untuk unggah resmi OSS-RBA, ekspor ke paket .zip Shapefile (5 komponen) di bawah 2 MB.'
-              : 'Pratinjau GeoJSON berhasil. Catatan: untuk unggah resmi di OSS-RBA, pastikan mengekspor ke format .zip Shapefile (5 komponen: .shp, .shx, .dbf, .prj, .cpg).',
-          });
+          setIsProcessing(false);
+          return;
         }
-      } catch {
-        setErrorMsg(
-          'Gagal membaca file poligon. Pastikan file tidak rusak, tidak diproteksi kata sandi, dan mengikuti panduan ekspor SHP.',
-        );
-      } finally {
-        setIsProcessing(false);
+
+        const areaSqm = turfArea(fc);
+        setActiveGeoJson(fc);
+        setResult({
+          fileName: file.name,
+          fileType: 'zip',
+          fileSizeBytes: file.size,
+          sizeOk,
+          components,
+          allComponentsOk,
+          featureCount: fc.features.length,
+          areaSqm,
+          areaHa: areaSqm / 10_000,
+          warning: !allComponentsOk
+            ? 'Sebagian dari 5 komponen wajib SHP belum lengkap. Lengkapi .shp, .shx, .dbf, .prj, dan .cpg sebelum unggah ke OSS.'
+            : !sizeOk
+              ? 'Ukuran file melebihi batas 2 MB. Sederhanakan poligon agar di bawah 2 MB.'
+              : undefined,
+        });
+      } else {
+        const text = await file.text();
+        const json = JSON.parse(text);
+        const fc = normalizeToFeatureCollection(json);
+        if (!fc || fc.features.length === 0) {
+          setErrorMsg(
+            'Struktur file GeoJSON tidak valid atau tidak memuat fitur poligon.',
+          );
+          setIsProcessing(false);
+          return;
+        }
+
+        if (!hasValidWgs84Bounds(fc)) {
+          setErrorMsg(
+            'Koordinat GeoJSON berada di luar rentang geografis WGS 84 (EPSG:4326).',
+          );
+          setIsProcessing(false);
+          return;
+        }
+
+        const areaSqm = turfArea(fc);
+        setActiveGeoJson(fc);
+        setResult({
+          fileName: file.name,
+          fileType: 'geojson',
+          fileSizeBytes: file.size,
+          sizeOk,
+          allComponentsOk: true,
+          featureCount: fc.features.length,
+          areaSqm,
+          areaHa: areaSqm / 10_000,
+          warning: !sizeOk
+            ? 'Ukuran melebihi 2 MB. Untuk unggah OSS-RBA, ekspor ke paket .zip Shapefile (5 komponen) di bawah 2 MB.'
+            : 'Pratinjau GeoJSON berhasil. Untuk unggah resmi di OSS-RBA, pastikan mengekspor ke .zip Shapefile (5 komponen).',
+        });
       }
-    },
-    [renderGeoJsonOnMap],
-  );
+    } catch {
+      setErrorMsg(
+        'Gagal membaca file poligon. Pastikan file tidak rusak dan mengikuti panduan ekspor SHP.',
+      );
+    } finally {
+      setIsProcessing(false);
+    }
+  }, []);
 
   const loadSamplePolygon = useCallback(() => {
     setErrorMsg(null);
     const areaSqm = turfArea(SAMPLE_BANJARMASIN_GEOJSON);
-    renderGeoJsonOnMap(SAMPLE_BANJARMASIN_GEOJSON);
+    setActiveGeoJson(SAMPLE_BANJARMASIN_GEOJSON);
     setResult({
       fileName: 'contoh-bidang-pramuka-banjarmasin.geojson',
       fileType: 'geojson',
@@ -464,437 +473,491 @@ export function PolygonSection() {
       areaSqm,
       areaHa: areaSqm / 10_000,
       warning:
-        'Ini adalah poligon simulasi di sekitar Jl. Pramuka Banjarmasin untuk menguji tampilan peta & kalkulator luas. Unggah file .zip SHP asli Anda untuk memverifikasi kelengkapan 5 komponen.',
+        'Ini adalah poligon contoh di sekitar Jl. Pramuka Banjarmasin. Unggah file .zip SHP asli Anda untuk memverifikasi kelengkapan 5 komponen.',
     });
-  }, [renderGeoJsonOnMap]);
+  }, []);
 
   return (
     <section
       id="poligon"
-      className="no-print mx-auto max-w-6xl px-3 pt-16 sm:px-6 sm:pt-20"
+      className="no-print mx-auto max-w-6xl px-3 pt-16 sm:px-6 sm:pt-24"
     >
-      <div className="max-w-2xl">
-        <h2 className="font-display text-2xl font-extrabold text-[#0B3563] sm:text-3xl">
-          {siteConfig.polygon.heading}
-        </h2>
-        <p className="mt-3 max-w-[65ch] text-base text-[#475569]">
-          {siteConfig.polygon.description}
-        </p>
-      </div>
-
-      {/* Top Row: Official Video Tutorial + BHUMI & PDF Guide */}
-      <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* YouTube Video Embed Card */}
-        <div className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-ambient sm:p-6 lg:col-span-7">
-          <div>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-display text-lg font-bold text-[#0F172A]">
-                {siteConfig.polygon.videoCard.title}
-              </h3>
-              <a
-                href={siteConfig.links.youtubePolygonUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-semibold text-[#0B3563] hover:underline"
-              >
-                <Youtube className="h-4 w-4 text-[#DC2626]" aria-hidden="true" />
-                <span>{siteConfig.polygon.videoCard.openYoutubeLabel}</span>
-              </a>
-            </div>
-            <p className="mt-1.5 text-sm text-[#475569]">
-              {siteConfig.polygon.videoCard.description}
-            </p>
-          </div>
-
-          <div className="mt-4 aspect-video w-full overflow-hidden rounded-xl bg-[#0F172A]">
-            <iframe
-              src={`https://www.youtube.com/embed/${siteConfig.links.youtubePolygonId}`}
-              title={siteConfig.polygon.videoCard.title}
-              loading="lazy"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-              className="h-full w-full border-0"
-            />
-          </div>
+      <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+        <div className="max-w-xl">
+          <h2 className="font-display text-2xl font-extrabold text-[#0B3563] sm:text-3xl">
+            {siteConfig.polygon.heading}
+          </h2>
+          <p className="mt-2 max-w-[60ch] text-[15px] text-[#475569] sm:text-base">
+            {siteConfig.polygon.description}
+          </p>
         </div>
 
-        {/* Right Stack: BHUMI Card + Written PDF Guide Card (side-by-side icons, no stacked icon tiles) */}
-        <div className="flex flex-col gap-5 lg:col-span-5">
-          <div className="flex flex-1 flex-col justify-between rounded-2xl border border-[#0B3563] bg-[#0B3563] p-6 text-white shadow-ambient">
-            <div>
-              <div className="flex items-start gap-3">
-                <Compass
-                  className="mt-1 h-5 w-5 shrink-0 text-[#F5B800]"
-                  aria-hidden="true"
-                />
-                <h3 className="font-display text-lg font-bold text-white">
-                  {siteConfig.polygon.bhumiCard.title}
-                </h3>
-              </div>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#DCE8F7]">
-                {siteConfig.polygon.bhumiCard.description}
-              </p>
-            </div>
-            <a
-              href={siteConfig.links.bhumi}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-5 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#F5B800] px-5 text-sm font-bold text-[#072445] transition-colors hover:bg-[#FFCA2C]"
-            >
-              <span>{siteConfig.polygon.bhumiCard.buttonLabel}</span>
-              <ExternalLink className="h-4 w-4" aria-hidden="true" />
-            </a>
-          </div>
-
-          <div className="flex flex-1 flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-ambient">
-            <div>
-              <div className="flex items-start gap-3">
-                <FileText
-                  className="mt-1 h-5 w-5 shrink-0 text-[#0B3563]"
-                  aria-hidden="true"
-                />
-                <h3 className="font-display text-lg font-bold text-[#0F172A]">
-                  {siteConfig.polygon.pdfGuideCard.title}
-                </h3>
-              </div>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#475569]">
-                {siteConfig.polygon.pdfGuideCard.description}
-              </p>
-            </div>
-            <a
-              href={siteConfig.links.polygonPdfGuide}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-5 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-[#0B3563] bg-white px-5 text-sm font-bold text-[#0B3563] transition-colors hover:bg-[#EDF3FA]"
-            >
-              <Download className="h-4 w-4" aria-hidden="true" />
-              <span>{siteConfig.polygon.pdfGuideCard.buttonLabel}</span>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      {/* Featured Interactive Workbench: Mini Pre-Check Poligon (100% Client-Side, flush split zones) */}
-      <div className="mt-6 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-ambient">
-        <div className="flex flex-col justify-between gap-4 border-b border-[#E2E8F0] p-5 sm:p-7 md:flex-row md:items-center">
-          <div className="flex items-start gap-3.5">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0B3563] text-[#F5B800]">
-              <FileArchive className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <h3 className="font-display text-xl font-bold text-[#0F172A]">
-                {siteConfig.polygon.checker.title}
-              </h3>
-              <p className="mt-1 max-w-[66ch] text-sm text-[#475569]">
-                {siteConfig.polygon.checker.subtitle}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={loadSamplePolygon}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 text-xs font-semibold text-[#0B3563] transition-colors hover:bg-[#EDF3FA]"
-            >
-              <Layers className="h-4 w-4" aria-hidden="true" />
-              <span>{siteConfig.polygon.checker.sampleButtonLabel}</span>
-            </button>
-            {result && (
+        {/* 2 Clean Tabs: Panduan Buat Poligon vs Cek File Poligon */}
+        <div
+          role="tablist"
+          aria-label="Menu Panduan dan Cek Poligon"
+          className="inline-grid w-full grid-cols-1 gap-1 rounded-xl border border-[#E2E8F0] bg-white p-1 sm:w-auto sm:grid-cols-2"
+        >
+          {siteConfig.polygon.tabs.map((tab) => {
+            const isSelected = activeTab === tab.id;
+            return (
               <button
+                key={tab.id}
                 type="button"
-                onClick={resetChecker}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-4 text-xs font-semibold text-[#334155] transition-colors hover:bg-[#F8FAFC]"
+                role="tab"
+                id={`polygon-tab-${tab.id}`}
+                aria-selected={isSelected}
+                aria-controls={`polygon-panel-${tab.id}`}
+                onClick={() => setActiveTab(tab.id)}
+                className={`relative isolate min-h-[44px] rounded-lg px-4 text-sm font-semibold transition-colors duration-150 ${
+                  isSelected ? 'text-white' : 'text-[#475569] hover:text-[#0B3563]'
+                }`}
               >
-                <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                <span>{siteConfig.polygon.checker.resetButtonLabel}</span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 divide-y divide-[#E2E8F0] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
-          {/* Left: Dropzone & Validation Results */}
-          <div className="flex flex-col divide-y divide-[#E2E8F0] bg-[#F8FAFC] lg:col-span-5">
-            <div
-              onDragOver={(e) => {
-                e.preventDefault();
-                setIsDragging(true);
-              }}
-              onDragLeave={() => setIsDragging(false)}
-              onDrop={(e) => {
-                e.preventDefault();
-                setIsDragging(false);
-                const dropped = e.dataTransfer.files?.[0];
-                if (dropped) void processFile(dropped);
-              }}
-              className={`relative flex flex-col items-center justify-center p-6 text-center transition-colors ${
-                isDragging ? 'bg-[#EDF3FA]' : 'bg-[#F8FAFC]'
-              }`}
-            >
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".zip,.geojson,.json"
-                aria-label="Pilih file poligon ZIP atau GeoJSON"
-                onChange={(e) => {
-                  const selected = e.target.files?.[0];
-                  if (selected) void processFile(selected);
-                }}
-                className="sr-only"
-              />
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#0B3563] shadow-sm">
-                <Upload className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <p className="mt-3 text-sm font-semibold text-[#0F172A]">
-                {isProcessing
-                  ? 'Memeriksa isi poligon...'
-                  : siteConfig.polygon.checker.dropzonePrompt}
-              </p>
-              <p className="mt-1 text-xs text-[#475569]">
-                {siteConfig.polygon.checker.dropzoneHint}
-              </p>
-              <button
-                type="button"
-                disabled={isProcessing}
-                onClick={() => fileInputRef.current?.click()}
-                className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#0B3563] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#072445] disabled:opacity-60"
-              >
-                Pilih File .ZIP / .GeoJSON
-              </button>
-            </div>
-
-            {errorMsg && (
-              <div
-                role="alert"
-                className="flex items-start gap-3 bg-[#FEF2F2] p-5 text-sm text-[#991B1B]"
-              >
-                <XCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-                <p>{errorMsg}</p>
-              </div>
-            )}
-
-            {result ? (
-              <div className="space-y-4 bg-white p-5 sm:p-6">
-                <div>
-                  <p className="truncate text-sm font-bold text-[#0F172A]">
-                    {result.fileName}
-                  </p>
-                  <p className="mt-0.5 text-xs text-[#475569]">
-                    Tipe: {result.fileType === 'zip' ? 'Shapefile (.zip)' : 'GeoJSON'} ·{' '}
-                    {result.featureCount} fitur poligon
-                  </p>
-                </div>
-
-                {/* Check 1: File size <= 2 MB */}
-                <div className="flex items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3 text-sm">
-                  <span className="font-medium text-[#334155]">
-                    Ukuran File (Maks. 2 MB)
-                  </span>
-                  <span
-                    className={`tabular-nums inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                      result.sizeOk
-                        ? 'bg-[#DCFCE7] text-[#166534]'
-                        : 'bg-[#FEE2E2] text-[#991B1B]'
-                    }`}
-                  >
-                    {result.sizeOk ? (
-                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    ) : (
-                      <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                    )}
-                    {formatFileSize(result.fileSizeBytes)}
-                  </span>
-                </div>
-
-                {/* Check 2: 5 SHP Components inside ZIP */}
-                {result.components && (
-                  <div className="border-t border-[#E2E8F0] pt-3">
-                    <p className="text-xs font-semibold text-[#334155]">
-                      Kelengkapan 5 Komponen Wajib SHP:
-                    </p>
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {result.components.map((comp) => (
-                        <span
-                          key={comp.ext}
-                          className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-mono text-xs font-semibold ${
-                            comp.found
-                              ? 'bg-[#DCFCE7] text-[#166534]'
-                              : 'bg-[#FEE2E2] text-[#991B1B]'
-                          }`}
-                        >
-                          {comp.found ? (
-                            <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                          ) : (
-                            <XCircle className="h-3 w-3" aria-hidden="true" />
-                          )}
-                          {comp.ext}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
+                {isSelected && (
+                  <motion.span
+                    layoutId={`polygon-tab-${tabPillId}`}
+                    aria-hidden="true"
+                    transition={
+                      reduceMotion
+                        ? { duration: 0 }
+                        : { type: 'spring', stiffness: 420, damping: 34 }
+                    }
+                    className="absolute inset-0 -z-10 rounded-lg bg-[#0B3563]"
+                  />
                 )}
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
-                {/* Check 3: Calculated Area */}
-                <div className="grid grid-cols-2 gap-3 border-t border-[#E2E8F0] pt-3">
-                  <div>
-                    <span className="block text-xs text-[#475569]">
-                      Estimasi Luas (m²)
-                    </span>
-                    <span className="tabular-nums font-display text-lg font-extrabold text-[#0B3563]">
-                      {result.areaSqm > 0 ? `${NUM_M2.format(result.areaSqm)} m²` : '—'}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-xs text-[#475569]">
-                      Estimasi Luas (Hektare)
-                    </span>
-                    <span className="tabular-nums font-display text-lg font-extrabold text-[#0B3563]">
-                      {result.areaSqm > 0 ? `${NUM_HA.format(result.areaHa)} Ha` : '—'}
-                    </span>
-                  </div>
-                </div>
+      <AnimatePresence mode="wait">
+        {activeTab === 'panduan' ? (
+          <motion.div
+            key="panduan"
+            id="polygon-panel-panduan"
+            role="tabpanel"
+            aria-labelledby="polygon-tab-panduan"
+            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-7 grid grid-cols-1 gap-5 lg:grid-cols-12"
+          >
+            {/* Video Tutorial */}
+            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6 lg:col-span-7">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-display text-base font-bold text-[#0F172A]">
+                  {siteConfig.polygon.videoCard.title}
+                </h3>
+                <a
+                  href={siteConfig.links.youtubePolygonUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-semibold text-[#0B3563] hover:underline"
+                >
+                  <Youtube className="h-4 w-4 text-[#DC2626]" aria-hidden="true" />
+                  <span>{siteConfig.polygon.videoCard.openYoutubeLabel}</span>
+                </a>
+              </div>
+              <p className="mt-1 text-sm text-[#475569]">
+                {siteConfig.polygon.videoCard.description}
+              </p>
 
-                {result.warning && (
-                  <p className="flex items-start gap-2 border-t border-[#FDE68A] pt-3 text-xs leading-relaxed text-[#78350F]">
-                    <AlertCircle
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]"
+              <div className="mt-4 aspect-video w-full overflow-hidden rounded-xl bg-[#0F172A]">
+                <iframe
+                  src={`https://www.youtube.com/embed/${siteConfig.links.youtubePolygonId}`}
+                  title={siteConfig.polygon.videoCard.title}
+                  loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                  className="h-full w-full border-0"
+                />
+              </div>
+            </div>
+
+            {/* BHUMI + PDF Guide in one calm divided white card */}
+            <div className="flex flex-col divide-y divide-[#E2E8F0] overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white lg:col-span-5">
+              <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+                <div>
+                  <div className="flex items-start gap-2.5">
+                    <Compass
+                      className="mt-0.5 h-5 w-5 shrink-0 text-[#0B3563]"
                       aria-hidden="true"
                     />
-                    <span>{result.warning}</span>
+                    <h3 className="font-display text-base font-bold text-[#0F172A]">
+                      {siteConfig.polygon.bhumiCard.title}
+                    </h3>
+                  </div>
+                  <p className="mt-2 text-sm leading-relaxed text-[#475569]">
+                    {siteConfig.polygon.bhumiCard.description}
+                  </p>
+                </div>
+                <a
+                  href={siteConfig.links.bhumi}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#0B3563] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#072445]"
+                >
+                  <span>{siteConfig.polygon.bhumiCard.buttonLabel}</span>
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </div>
+
+              <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+                <div>
+                  <div className="flex items-start gap-2.5">
+                    <FileText
+                      className="mt-0.5 h-5 w-5 shrink-0 text-[#0B3563]"
+                      aria-hidden="true"
+                    />
+                    <h3 className="font-display text-base font-bold text-[#0F172A]">
+                      {siteConfig.polygon.pdfGuideCard.title}
+                    </h3>
+                  </div>
+                  <p className="mt-2 text-sm leading-relaxed text-[#475569]">
+                    {siteConfig.polygon.pdfGuideCard.description}
+                  </p>
+                </div>
+                <a
+                  href={siteConfig.links.polygonPdfGuide}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-4 text-sm font-semibold text-[#0B3563] transition-colors hover:border-[#0B3563] hover:bg-[#F8FAFC]"
+                >
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  <span>{siteConfig.polygon.pdfGuideCard.buttonLabel}</span>
+                </a>
+              </div>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="cek"
+            id="polygon-panel-cek"
+            role="tabpanel"
+            aria-labelledby="polygon-tab-cek"
+            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-7 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white"
+          >
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".zip,.geojson,.json"
+              aria-label="Pilih file poligon ZIP atau GeoJSON"
+              onChange={(e) => {
+                const selected = e.target.files?.[0];
+                if (selected) void processFile(selected);
+              }}
+              className="sr-only"
+            />
+
+            {!result ? (
+              /* Clean Initial Upload Dropzone — Leaflet map stays hidden until file/sample loaded */
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDragging(true);
+                }}
+                onDragLeave={() => setIsDragging(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setIsDragging(false);
+                  const dropped = e.dataTransfer.files?.[0];
+                  if (dropped) void processFile(dropped);
+                }}
+                className={`flex flex-col items-center justify-center px-5 py-10 text-center transition-colors sm:px-10 sm:py-12 ${
+                  isDragging ? 'bg-[#EDF3FA]' : 'bg-white'
+                }`}
+              >
+                <Upload
+                  className="h-8 w-8 text-[#0B3563]"
+                  aria-hidden="true"
+                />
+                <h3 className="mt-3.5 font-display text-lg font-bold text-[#0F172A]">
+                  {isProcessing
+                    ? 'Memeriksa file poligon...'
+                    : siteConfig.polygon.checker.title}
+                </h3>
+                <p className="mt-1.5 max-w-[54ch] text-sm text-[#475569]">
+                  {siteConfig.polygon.checker.dropzonePrompt}.{' '}
+                  {siteConfig.polygon.checker.subtitle}
+                </p>
+                <p className="mt-1 text-xs text-[#64748B]">
+                  {siteConfig.polygon.checker.dropzoneHint}
+                </p>
+
+                <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
+                  <button
+                    type="button"
+                    disabled={isProcessing}
+                    onClick={() => fileInputRef.current?.click()}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#0B3563] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#072445] disabled:opacity-60"
+                  >
+                    <Upload className="h-4 w-4" aria-hidden="true" />
+                    <span>Pilih File .ZIP / .GeoJSON</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={loadSamplePolygon}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-5 text-sm font-semibold text-[#0B3563] transition-colors hover:border-[#0B3563] hover:bg-[#F8FAFC]"
+                  >
+                    <Layers className="h-4 w-4" aria-hidden="true" />
+                    <span>{siteConfig.polygon.checker.sampleButtonLabel}</span>
+                  </button>
+                </div>
+
+                {errorMsg && (
+                  <p
+                    role="alert"
+                    className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-[#991B1B]"
+                  >
+                    <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{errorMsg}</span>
                   </p>
                 )}
               </div>
             ) : (
-              <div className="bg-white p-5 text-xs leading-relaxed text-[#475569] sm:p-6">
-                <p className="font-semibold text-[#0F172A]">
-                  Yang diperiksa otomatis oleh fitur ini:
-                </p>
-                <ul className="mt-2 space-y-1.5">
-                  <li>• Batas ukuran file maksimal 2 MB</li>
-                  <li>
-                    • Kelengkapan 5 komponen SHP di dalam ZIP (
-                    <code className="font-mono text-[#0B3563]">
-                      .shp, .shx, .dbf, .prj, .cpg
-                    </code>
-                    )
-                  </li>
-                  <li>• Visualisasi letak poligon pada peta Banjarmasin (Jalan & Satelit)</li>
-                  <li>• Kalkulasi otomatis estimasi luas dalam m² dan Hektare</li>
-                </ul>
+              /* Revealed Validation Report + Interactive Leaflet Map */
+              <div className="grid grid-cols-1 divide-y divide-[#E2E8F0] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+                <div className="flex flex-col justify-between bg-[#F8FAFC] p-5 sm:p-6 lg:col-span-5">
+                  <div className="space-y-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate font-display text-sm font-bold text-[#0F172A]">
+                          {result.fileName}
+                        </p>
+                        <p className="mt-0.5 text-xs text-[#64748B]">
+                          {result.fileType === 'zip'
+                            ? 'Shapefile (.zip)'
+                            : 'GeoJSON'}{' '}
+                          · {result.featureCount} fitur poligon
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={resetChecker}
+                        className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-xs font-semibold text-[#334155] hover:bg-[#F1F5F9]"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{siteConfig.polygon.checker.resetButtonLabel}</span>
+                      </button>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3.5 text-sm">
+                      <span className="text-[#475569]">Ukuran (Maks. 2 MB)</span>
+                      <span
+                        className={`tabular-nums inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                          result.sizeOk
+                            ? 'bg-[#DCFCE7] text-[#166534]'
+                            : 'bg-[#FEE2E2] text-[#991B1B]'
+                        }`}
+                      >
+                        {result.sizeOk ? (
+                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        ) : (
+                          <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                        )}
+                        {formatFileSize(result.fileSizeBytes)}
+                      </span>
+                    </div>
+
+                    {result.components && (
+                      <div className="border-t border-[#E2E8F0] pt-3.5">
+                        <p className="text-xs font-semibold text-[#334155]">
+                          Kelengkapan 5 Komponen SHP:
+                        </p>
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {result.components.map((comp) => (
+                            <span
+                              key={comp.ext}
+                              className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-xs font-semibold ${
+                                comp.found
+                                  ? 'bg-[#DCFCE7] text-[#166534]'
+                                  : 'bg-[#FEE2E2] text-[#991B1B]'
+                              }`}
+                            >
+                              {comp.found ? (
+                                <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                              ) : (
+                                <XCircle className="h-3 w-3" aria-hidden="true" />
+                              )}
+                              {comp.ext}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-2 gap-3 border-t border-[#E2E8F0] pt-3.5">
+                      <div>
+                        <span className="block text-xs text-[#64748B]">
+                          Estimasi Luas (m²)
+                        </span>
+                        <span className="tabular-nums font-display text-lg font-extrabold text-[#0B3563]">
+                          {result.areaSqm > 0
+                            ? `${NUM_M2.format(result.areaSqm)} m²`
+                            : '—'}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="block text-xs text-[#64748B]">
+                          Estimasi Luas (Ha)
+                        </span>
+                        <span className="tabular-nums font-display text-lg font-extrabold text-[#0B3563]">
+                          {result.areaSqm > 0
+                            ? `${NUM_HA.format(result.areaHa)} Ha`
+                            : '—'}
+                        </span>
+                      </div>
+                    </div>
+
+                    {result.warning && (
+                      <p className="flex items-start gap-2 border-t border-[#E2E8F0] pt-3.5 text-xs leading-relaxed text-[#475569]">
+                        <AlertCircle
+                          className="mt-0.5 h-4 w-4 shrink-0 text-[#0B3563]"
+                          aria-hidden="true"
+                        />
+                        <span>{result.warning}</span>
+                      </p>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-4 text-xs font-semibold text-[#0B3563] hover:border-[#0B3563]"
+                  >
+                    <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Unggah File Lain</span>
+                  </button>
+                </div>
+
+                <div className="flex flex-col p-5 sm:p-6 lg:col-span-7">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-medium text-[#64748B]">
+                      Peta Kota Banjarmasin (
+                      <span className="tabular-nums">
+                        {siteConfig.institution.coordinates.label}
+                      </span>
+                      )
+                    </p>
+                    <div
+                      role="group"
+                      aria-label="Pilih tampilan peta"
+                      className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-0.5"
+                    >
+                      <button
+                        type="button"
+                        aria-pressed={basemap === 'road'}
+                        onClick={() => setBasemap('road')}
+                        className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-3 text-xs font-semibold transition-colors ${
+                          basemap === 'road'
+                            ? 'bg-[#0B3563] text-white'
+                            : 'text-[#475569] hover:text-[#0B3563]'
+                        }`}
+                      >
+                        <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Peta Jalan</span>
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={basemap === 'satellite'}
+                        onClick={() => setBasemap('satellite')}
+                        className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-3 text-xs font-semibold transition-colors ${
+                          basemap === 'satellite'
+                            ? 'bg-[#0B3563] text-white'
+                            : 'text-[#475569] hover:text-[#0B3563]'
+                        }`}
+                      >
+                        <Satellite className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Satelit</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div
+                    ref={mapContainerRef}
+                    aria-label="Peta interaktif pratinjau poligon Kota Banjarmasin"
+                    className="h-[340px] w-full overflow-hidden rounded-xl bg-[#E2E8F0] sm:h-[380px]"
+                  />
+                </div>
               </div>
             )}
-          </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-          {/* Right: Interactive Leaflet Map */}
-          <div className="flex flex-col p-5 sm:p-6 lg:col-span-7">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-semibold text-[#475569]">
-                Peta Pratinjau Poligon — Pusat: Kota Banjarmasin (
-                <span className="tabular-nums">
-                  {siteConfig.institution.coordinates.label}
-                </span>
-                )
-              </p>
-              <div
-                role="group"
-                aria-label="Pilih tampilan peta"
-                className="inline-flex rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-1"
-              >
-                <button
-                  type="button"
-                  aria-pressed={basemap === 'road'}
-                  onClick={() => setBasemap('road')}
-                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors ${
-                    basemap === 'road'
-                      ? 'bg-[#0B3563] text-white'
-                      : 'text-[#334155] hover:text-[#0B3563]'
-                  }`}
-                >
-                  <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Peta Jalan</span>
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={basemap === 'satellite'}
-                  onClick={() => setBasemap('satellite')}
-                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors ${
-                    basemap === 'satellite'
-                      ? 'bg-[#0B3563] text-white'
-                      : 'text-[#334155] hover:text-[#0B3563]'
-                  }`}
-                >
-                  <Satellite className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Satelit</span>
-                </button>
-              </div>
-            </div>
-
-            <div
-              ref={mapContainerRef}
-              aria-label="Peta interaktif pratinjau poligon Kota Banjarmasin"
-              className="h-[360px] w-full overflow-hidden rounded-xl bg-[#E2E8F0] sm:h-[420px]"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Downloads Center */}
-      <div className="mt-10">
-        <h3 className="font-display text-xl font-extrabold text-[#0B3563]">
+      {/* Compact Row List: Pusat Unduhan Formulir */}
+      <div className="mt-7">
+        <h3 className="font-display text-base font-bold text-[#0B3563]">
           {siteConfig.polygon.downloadsHeading}
         </h3>
-        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="mt-3 divide-y divide-[#E2E8F0] rounded-2xl border border-[#E2E8F0] bg-white">
           {siteConfig.polygon.downloads.map((item) => (
-            <article
+            <div
               key={item.id}
-              className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-ambient"
+              className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:px-5"
             >
-              <div>
-                <p className="text-xs font-semibold text-[#0B3563]">
-                  {item.reference}
-                </p>
-                <h4 className="mt-1.5 font-display text-base font-bold text-[#0F172A]">
-                  {item.title}
-                </h4>
-                <p className="mt-2 text-sm leading-relaxed text-[#475569]">
-                  {item.description}
-                </p>
+              <div className="flex items-start gap-3">
+                <FileText
+                  className="mt-0.5 h-5 w-5 shrink-0 text-[#0B3563]"
+                  aria-hidden="true"
+                />
+                <div>
+                  <div className="flex flex-wrap items-baseline gap-x-2">
+                    <h4 className="font-display text-sm font-bold text-[#0F172A]">
+                      {item.title}
+                    </h4>
+                    <span className="text-xs text-[#64748B]">
+                      {item.reference}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-xs text-[#475569]">
+                    {item.plainSummary}
+                  </p>
+                </div>
               </div>
 
-              <div className="mt-5 border-t border-[#F1F5F9] pt-4">
+              <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
                 {item.mode === 'external' && item.href ? (
                   <a
                     href={item.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#0B3563] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#072445]"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#0B3563] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#072445]"
                   >
-                    <Download className="h-4 w-4 text-[#F5B800]" aria-hidden="true" />
-                    <span>Unduh Formulir Resmi</span>
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Unduh Formulir</span>
                   </a>
                 ) : item.templateKey ? (
-                  <div className="grid grid-cols-2 gap-2">
+                  <>
                     <button
                       type="button"
                       onClick={() => printOfficialTemplate(item.templateKey!)}
-                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#0B3563] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#072445]"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#0B3563] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#072445]"
                     >
-                      <Printer className="h-3.5 w-3.5 text-[#F5B800]" aria-hidden="true" />
-                      <span>Cetak / PDF</span>
+                      <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Cetak PDF</span>
                     </button>
                     <button
                       type="button"
-                      onClick={() => downloadOfficialTemplateDoc(item.templateKey!)}
-                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 text-xs font-semibold text-[#0B3563] transition-colors hover:bg-[#EDF3FA]"
+                      onClick={() =>
+                        downloadOfficialTemplateDoc(item.templateKey!)
+                      }
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3.5 text-xs font-semibold text-[#0B3563] transition-colors hover:border-[#0B3563] hover:bg-[#F8FAFC]"
                     >
                       <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Unduh (.doc)</span>
+                      <span>.doc</span>
                     </button>
-                  </div>
+                  </>
                 ) : null}
               </div>
-            </article>
+            </div>
           ))}
         </div>
       </div>

@@ -1,6 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useId, useState, type FormEvent } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   CheckCircle2,
+  ChevronDown,
   ClipboardCheck,
   ExternalLink,
   Globe,
@@ -9,7 +11,6 @@ import {
   MapPin,
   MessageCircle,
   PhoneCall,
-  Scale,
 } from 'lucide-react';
 import { siteConfig } from '../data/siteConfig';
 import { getWitaServiceStatus, type WitaServiceStatus } from '../utils/witaStatus';
@@ -21,9 +22,13 @@ export function ContactFooterSection() {
   const [senderName, setSenderName] = useState('');
   const [locationText, setLocationText] = useState('');
   const [extraNote, setExtraNote] = useState('');
+  const [docsOpen, setDocsOpen] = useState(false);
   const [witaStatus, setWitaStatus] = useState<WitaServiceStatus>(() =>
     getWitaServiceStatus(),
   );
+
+  const docsPanelId = useId();
+  const reduceMotion = useReducedMotion() ?? false;
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -53,43 +58,41 @@ export function ContactFooterSection() {
     <>
       <section
         id="kontak"
-        className="no-print mx-auto max-w-6xl px-3 pt-16 sm:px-6 sm:pt-20"
+        className="no-print mx-auto max-w-6xl px-3 pt-16 sm:px-6 sm:pt-24"
       >
-        <div className="max-w-2xl">
+        <div className="max-w-xl">
           <h2 className="font-display text-2xl font-extrabold text-[#0B3563] sm:text-3xl">
             {siteConfig.contact.heading}
           </h2>
-          <p className="mt-3 max-w-[65ch] text-base text-[#475569]">
+          <p className="mt-2 max-w-[60ch] text-[15px] text-[#475569] sm:text-base">
             {siteConfig.contact.description}
           </p>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Left: Structured WhatsApp Form + 4 Office Polygon Docs */}
-          <div className="flex flex-col gap-5 lg:col-span-6">
-            <form
-              onSubmit={handleSubmitWa}
-              className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-ambient sm:p-7"
-            >
-              <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0B3563] text-[#F5B800]">
-                  <MessageCircle className="h-5 w-5" aria-hidden="true" />
-                </span>
+        <div className="mt-7 grid grid-cols-1 gap-5 lg:grid-cols-12">
+          {/* Left: Structured WhatsApp Form + Collapsible 4 Office Polygon Docs */}
+          <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white lg:col-span-6">
+            <form onSubmit={handleSubmitWa} className="p-5 sm:p-6">
+              <div className="flex items-start gap-2.5">
+                <MessageCircle
+                  className="mt-0.5 h-5 w-5 shrink-0 text-[#0B3563]"
+                  aria-hidden="true"
+                />
                 <div>
-                  <h3 className="font-display text-lg font-bold text-[#0F172A]">
+                  <h3 className="font-display text-base font-bold text-[#0F172A]">
                     {siteConfig.contact.whatsappForm.title}
                   </h3>
-                  <p className="mt-0.5 text-sm text-[#475569]">
+                  <p className="mt-0.5 text-xs text-[#64748B]">
                     {siteConfig.contact.whatsappForm.subtitle}
                   </p>
                 </div>
               </div>
 
-              <div className="mt-5">
-                <p className="text-sm font-semibold text-[#0F172A]">
-                  Pilih Topik Kendala
+              <div className="mt-4">
+                <p className="text-xs font-semibold text-[#334155]">
+                  Topik Kendala
                 </p>
-                <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <div className="mt-2 grid grid-cols-2 gap-2">
                   {siteConfig.contact.whatsappForm.topics.map((item) => {
                     const active = topic === item;
                     return (
@@ -98,10 +101,10 @@ export function ContactFooterSection() {
                         type="button"
                         aria-pressed={active}
                         onClick={() => setTopic(item)}
-                        className={`min-h-[44px] rounded-xl border px-3.5 text-left text-sm font-semibold transition-colors ${
+                        className={`min-h-[44px] rounded-xl border px-3 py-2 text-left text-xs font-semibold leading-snug transition-colors sm:text-sm ${
                           active
-                            ? 'border-[#0B3563] bg-[#EDF3FA] text-[#0B3563]'
-                            : 'border-[#E2E8F0] bg-white text-[#334155] hover:bg-[#F8FAFC]'
+                            ? 'border-[#0B3563] bg-[#F8FAFC] text-[#0B3563]'
+                            : 'border-[#E2E8F0] bg-white text-[#475569] hover:border-[#94A3B8]'
                         }`}
                       >
                         {item}
@@ -111,11 +114,11 @@ export function ContactFooterSection() {
                 </div>
               </div>
 
-              <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="wa-name"
-                    className="block text-sm font-semibold text-[#0F172A]"
+                    className="block text-xs font-semibold text-[#334155]"
                   >
                     Nama Pemohon
                   </label>
@@ -126,13 +129,13 @@ export function ContactFooterSection() {
                     placeholder="Contoh: Ahmad Rifani"
                     value={senderName}
                     onChange={(e) => setSenderName(e.target.value)}
-                    className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0B3563] focus:bg-white"
+                    className="mt-1 min-h-[44px] w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0B3563] focus:bg-white"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="wa-location"
-                    className="block text-sm font-semibold text-[#0F172A]"
+                    className="block text-xs font-semibold text-[#334155]"
                   >
                     Kelurahan / Lokasi Bidang
                   </label>
@@ -143,15 +146,15 @@ export function ContactFooterSection() {
                     placeholder="Contoh: Kel. Pemurus Luar"
                     value={locationText}
                     onChange={(e) => setLocationText(e.target.value)}
-                    className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0B3563] focus:bg-white"
+                    className="mt-1 min-h-[44px] w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0B3563] focus:bg-white"
                   />
                 </div>
               </div>
 
-              <div className="mt-3.5">
+              <div className="mt-3">
                 <label
                   htmlFor="wa-note"
-                  className="block text-sm font-semibold text-[#0F172A]"
+                  className="block text-xs font-semibold text-[#334155]"
                 >
                   Catatan Singkat / Nomor Berkas (Opsional)
                 </label>
@@ -161,15 +164,15 @@ export function ContactFooterSection() {
                   placeholder="Contoh: Kendala unggah ZIP SHP atau nomor berkas OSS"
                   value={extraNote}
                   onChange={(e) => setExtraNote(e.target.value)}
-                  className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0B3563] focus:bg-white"
+                  className="mt-1 min-h-[44px] w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0B3563] focus:bg-white"
                 />
               </div>
 
               <button
                 type="submit"
-                className="mt-5 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#0B3563] px-5 text-sm font-bold text-white transition-colors hover:bg-[#072445] active:scale-[0.98]"
+                className="mt-4 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#0B3563] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#072445] active:scale-[0.98]"
               >
-                <MessageCircle className="h-4.5 w-4.5 text-[#F5B800]" aria-hidden="true" />
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 <span>
                   {siteConfig.contact.whatsappForm.buttonLabel} (
                   <span className="tabular-nums">
@@ -180,71 +183,107 @@ export function ContactFooterSection() {
               </button>
             </form>
 
-            {/* 4 Required Documents for Office Polygon Assistance */}
-            <div className="rounded-2xl border border-[#FDE68A] bg-[#FEF8E6] p-5 sm:p-6">
-              <h3 className="font-display text-base font-bold text-[#0F172A]">
-                {siteConfig.contact.officePolygonDocs.title}
-              </h3>
-              <p className="mt-1.5 text-sm text-[#475569]">
-                {siteConfig.contact.officePolygonDocs.subtitle}
-              </p>
-              <ul className="mt-3.5 space-y-2.5 text-sm font-medium text-[#1E293B]">
-                {siteConfig.contact.officePolygonDocs.items.map((doc) => (
-                  <li key={doc} className="flex items-start gap-2.5">
-                    <CheckCircle2
-                      className="mt-0.5 h-4.5 w-4.5 shrink-0 text-[#0B3563]"
-                      aria-hidden="true"
-                    />
-                    <span>{doc}</span>
-                  </li>
-                ))}
-              </ul>
+            {/* Collapsible 4 Office Polygon Assistance Docs */}
+            <div className="border-t border-[#E2E8F0] bg-[#F8FAFC]">
+              <button
+                type="button"
+                aria-expanded={docsOpen}
+                aria-controls={docsPanelId}
+                onClick={() => setDocsOpen((prev) => !prev)}
+                className="flex min-h-[48px] w-full items-center justify-between gap-3 px-5 py-3 text-left text-sm font-semibold text-[#0B3563] transition-colors hover:bg-[#F1F5F9] sm:px-6"
+              >
+                <span>{siteConfig.contact.officePolygonDocs.toggleLabel}</span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
+                    docsOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              <AnimatePresence initial={false}>
+                {docsOpen && (
+                  <motion.div
+                    id={docsPanelId}
+                    initial={
+                      reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }
+                    }
+                    animate={
+                      reduceMotion
+                        ? { opacity: 1 }
+                        : { height: 'auto', opacity: 1 }
+                    }
+                    exit={
+                      reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }
+                    }
+                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                    className="overflow-hidden"
+                  >
+                    <div className="border-t border-[#E2E8F0] px-5 py-4 sm:px-6">
+                      <p className="text-xs text-[#475569]">
+                        {siteConfig.contact.officePolygonDocs.subtitle}
+                      </p>
+                      <ul className="mt-2.5 space-y-2 text-xs font-medium text-[#1E293B]">
+                        {siteConfig.contact.officePolygonDocs.items.map(
+                          (doc) => (
+                            <li key={doc} className="flex items-start gap-2">
+                              <CheckCircle2
+                                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0B3563]"
+                                aria-hidden="true"
+                              />
+                              <span>{doc}</span>
+                            </li>
+                          ),
+                        )}
+                      </ul>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
 
-          {/* Right: Real-time WITA Status + Google Maps Embed */}
-          <div className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-ambient sm:p-7 lg:col-span-6">
+          {/* Right: Location + WITA Status + Google Maps Embed */}
+          <div className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6 lg:col-span-6">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-display text-lg font-bold text-[#0F172A]">
-                  Lokasi & Jam Pelayanan Loket
+                <h3 className="font-display text-base font-bold text-[#0F172A]">
+                  Lokasi & Jam Loket
                 </h3>
                 <span
-                  className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
                     witaStatus.isOpen
                       ? 'bg-[#DCFCE7] text-[#166534]'
-                      : 'bg-[#FEF3C7] text-[#92400E]'
+                      : 'bg-[#F1F5F9] text-[#475569]'
                   }`}
                 >
                   <span className="relative flex h-2 w-2">
                     <span
                       className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${
-                        witaStatus.isOpen ? 'bg-emerald-500' : 'bg-amber-500'
+                        witaStatus.isOpen ? 'bg-emerald-500' : 'bg-slate-400'
                       }`}
                     />
                     <span
                       className={`relative inline-flex h-2 w-2 rounded-full ${
-                        witaStatus.isOpen ? 'bg-emerald-600' : 'bg-amber-600'
+                        witaStatus.isOpen ? 'bg-emerald-600' : 'bg-slate-500'
                       }`}
                     />
                   </span>
-                  {witaStatus.isOpen ? 'Buka Sekarang' : 'Tutup Sekarang'}
+                  {witaStatus.isOpen ? 'Buka Sekarang' : 'Di Luar Jam Loket'}
                 </span>
               </div>
 
-              <div className="mt-4 space-y-2.5 text-sm text-[#334155]">
-                <p className="flex items-start gap-2.5">
-                  <MapPin
-                    className="mt-0.5 h-4.5 w-4.5 shrink-0 text-[#0B3563]"
-                    aria-hidden="true"
-                  />
-                  <span>{siteConfig.institution.address}</span>
-                </p>
-                <p className="tabular-nums pl-7 text-xs font-medium text-[#475569]">
-                  Jam Layanan: {siteConfig.institution.serviceHours.fullLabel} ·
-                  Waktu saat ini: {witaStatus.dayName}, {witaStatus.timeText}
-                </p>
-              </div>
+              <p className="mt-3 flex items-start gap-2 text-sm text-[#334155]">
+                <MapPin
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#0B3563]"
+                  aria-hidden="true"
+                />
+                <span>{siteConfig.institution.address}</span>
+              </p>
+              <p className="tabular-nums mt-1 pl-6 text-xs text-[#64748B]">
+                {siteConfig.institution.serviceHours.fullLabel} · Sekarang:{' '}
+                {witaStatus.dayName}, {witaStatus.timeText}
+              </p>
 
               <div className="mt-4 overflow-hidden rounded-xl bg-[#E2E8F0]">
                 <iframe
@@ -252,51 +291,50 @@ export function ContactFooterSection() {
                   src={siteConfig.links.googleMapsEmbed}
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
-                  className="h-[310px] w-full border-0 sm:h-[340px]"
+                  className="h-[280px] w-full border-0 sm:h-[300px]"
                 />
               </div>
             </div>
 
-            <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
-              <a
-                href={siteConfig.links.googleMaps}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#0B3563] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#072445]"
-              >
-                <MapPin className="h-4 w-4 text-[#F5B800]" aria-hidden="true" />
-                <span>Buka Petunjuk Arah Google Maps</span>
-                <ExternalLink className="h-3.5 w-3.5 opacity-80" aria-hidden="true" />
-              </a>
-            </div>
+            <a
+              href={siteConfig.links.googleMaps}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-4 text-sm font-semibold text-[#0B3563] transition-colors hover:border-[#0B3563] hover:bg-[#F8FAFC]"
+            >
+              <MapPin className="h-4 w-4" aria-hidden="true" />
+              <span>Buka Petunjuk Arah di Google Maps</span>
+              <ExternalLink className="h-3.5 w-3.5 opacity-75" aria-hidden="true" />
+            </a>
           </div>
         </div>
       </section>
 
-      {/* Official Footer */}
+      {/* Clean, Scannable Official Footer */}
       <footer className="no-print mt-20 bg-[#072445] text-white">
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-            {/* Brand & Survey CTA */}
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-14">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            {/* Column 1: Identity & Survey CTA (Gold Accent #2) */}
             <div className="lg:col-span-4">
-              <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/12 text-[#F5B800]">
-                  <Landmark className="h-5 w-5" aria-hidden="true" />
-                </span>
+              <div className="flex items-center gap-2.5">
+                <Landmark
+                  className="h-5 w-5 shrink-0 text-[#93C5FD]"
+                  aria-hidden="true"
+                />
                 <div>
-                  <p className="font-display text-base font-extrabold text-white">
+                  <p className="font-display text-sm font-extrabold text-white">
                     {siteConfig.institution.office}
                   </p>
-                  <p className="text-xs font-medium text-[#C7D9EE]">
+                  <p className="text-xs text-[#C7D9EE]">
                     {siteConfig.institution.section}
                   </p>
                 </div>
               </div>
 
-              <p className="mt-4 text-sm leading-relaxed text-[#DCE8F7]">
+              <p className="mt-3 text-xs leading-relaxed text-[#C7D9EE]">
                 {siteConfig.institution.address}
               </p>
-              <p className="mt-2 font-display text-sm font-bold text-[#F5B800]">
+              <p className="mt-2 text-xs font-semibold text-white">
                 &ldquo;{siteConfig.institution.motto}&rdquo;
               </p>
 
@@ -304,33 +342,33 @@ export function ContactFooterSection() {
                 href={siteConfig.links.surveiKepuasan}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-5 inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#F5B800] px-5 text-sm font-bold text-[#072445] transition-colors hover:bg-[#FFCA2C]"
+                className="mt-4 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#F5B800] px-4 text-sm font-bold text-[#072445] transition-colors hover:bg-[#FFCA2C]"
               >
                 <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
-                <span>Isi Survei Kepuasan Layanan</span>
+                <span>Isi Survei Kepuasan</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>
 
-            {/* Official Contact Channels & Social Media */}
+            {/* Column 2: Contacts & Social Links */}
             <div className="lg:col-span-4">
-              <h3 className="font-display text-sm font-bold uppercase tracking-wide text-[#F5B800]">
-                Kanal Resmi & Pengaduan
+              <h3 className="font-display text-xs font-bold uppercase tracking-wider text-[#93C5FD]">
+                Kontak & Media Sosial
               </h3>
-              <ul className="mt-4 space-y-2.5 text-sm text-[#DCE8F7]">
+              <ul className="mt-3 space-y-2 text-xs text-[#DCE8F7]">
                 <li>
                   <a
                     href={siteConfig.links.waAdminP2}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[36px] items-center gap-2.5 hover:text-white hover:underline"
+                    className="inline-flex min-h-[32px] items-center gap-2 hover:text-white hover:underline"
                   >
                     <MessageCircle
-                      className="h-4 w-4 shrink-0 text-[#F5B800]"
+                      className="h-3.5 w-3.5 shrink-0 text-[#93C5FD]"
                       aria-hidden="true"
                     />
                     <span className="tabular-nums">
-                      Admin Seksi P2: {siteConfig.links.waAdminP2Display}
+                      Admin P2: {siteConfig.links.waAdminP2Display}
                     </span>
                   </a>
                 </li>
@@ -339,24 +377,24 @@ export function ContactFooterSection() {
                     href={siteConfig.links.waPengaduan}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[36px] items-center gap-2.5 hover:text-white hover:underline"
+                    className="inline-flex min-h-[32px] items-center gap-2 hover:text-white hover:underline"
                   >
                     <PhoneCall
-                      className="h-4 w-4 shrink-0 text-[#F5B800]"
+                      className="h-3.5 w-3.5 shrink-0 text-[#93C5FD]"
                       aria-hidden="true"
                     />
                     <span className="tabular-nums">
-                      Hotline Pengaduan Kantah: {siteConfig.links.waPengaduanDisplay}
+                      Hotline Pengaduan: {siteConfig.links.waPengaduanDisplay}
                     </span>
                   </a>
                 </li>
                 <li>
                   <a
                     href={`mailto:${siteConfig.links.email}`}
-                    className="inline-flex min-h-[36px] items-center gap-2.5 hover:text-white hover:underline"
+                    className="inline-flex min-h-[32px] items-center gap-2 hover:text-white hover:underline"
                   >
                     <Mail
-                      className="h-4 w-4 shrink-0 text-[#F5B800]"
+                      className="h-3.5 w-3.5 shrink-0 text-[#93C5FD]"
                       aria-hidden="true"
                     />
                     <span>{siteConfig.links.email}</span>
@@ -367,10 +405,10 @@ export function ContactFooterSection() {
                     href={siteConfig.links.websiteInduk}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[36px] items-center gap-2.5 hover:text-white hover:underline"
+                    className="inline-flex min-h-[32px] items-center gap-2 hover:text-white hover:underline"
                   >
                     <Globe
-                      className="h-4 w-4 shrink-0 text-[#F5B800]"
+                      className="h-3.5 w-3.5 shrink-0 text-[#93C5FD]"
                       aria-hidden="true"
                     />
                     <span>kot-banjarmasin.atrbpn.go.id</span>
@@ -378,50 +416,38 @@ export function ContactFooterSection() {
                 </li>
               </ul>
 
-              <div className="mt-5">
-                <p className="text-xs font-semibold text-[#C7D9EE]">
-                  Media Sosial Resmi:
-                </p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {siteConfig.socials.map((soc) => (
-                    <a
-                      key={soc.platform}
-                      href={soc.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-[36px] items-center rounded-lg border border-white/15 bg-white/8 px-3 text-xs font-medium text-[#E2EEF9] transition-colors hover:bg-white/16 hover:text-white"
-                    >
-                      {soc.platform}: {soc.handle}
-                    </a>
-                  ))}
-                </div>
+              <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5 border-t border-white/12 pt-3 text-xs text-[#C7D9EE]">
+                {siteConfig.socials.map((soc) => (
+                  <a
+                    key={soc.platform}
+                    href={soc.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-white hover:underline"
+                  >
+                    {soc.platform} ({soc.handle})
+                  </a>
+                ))}
               </div>
             </div>
 
-            {/* Legal Basis */}
+            {/* Column 3: Legal Basis */}
             <div className="lg:col-span-4">
-              <h3 className="flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wide text-[#F5B800]">
-                <Scale className="h-4 w-4" aria-hidden="true" />
-                <span>Dasar Hukum Terbaru</span>
+              <h3 className="font-display text-xs font-bold uppercase tracking-wider text-[#93C5FD]">
+                Dasar Hukum
               </h3>
-              <ul className="mt-4 space-y-2 text-xs leading-relaxed text-[#DCE8F7]">
+              <ul className="mt-3 space-y-1.5 text-xs leading-relaxed text-[#C7D9EE]">
                 {siteConfig.regulations.map((reg) => (
-                  <li key={reg} className="flex items-start gap-2">
-                    <span
-                      aria-hidden="true"
-                      className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#F5B800]"
-                    />
-                    <span>{reg}</span>
-                  </li>
+                  <li key={reg}>· {reg}</li>
                 ))}
               </ul>
             </div>
           </div>
 
-          <div className="mt-10 flex flex-col justify-between gap-2 border-t border-white/12 pt-6 text-xs text-[#B6CDE8] sm:flex-row sm:items-center">
+          <div className="mt-8 flex flex-col justify-between gap-2 border-t border-white/12 pt-5 text-xs text-[#94B5D6] sm:flex-row sm:items-center">
             <p>
               &copy; {new Date().getFullYear()} {siteConfig.institution.office} —{' '}
-              {siteConfig.institution.section}.
+              {siteConfig.institution.section}
             </p>
             <p>{siteConfig.institution.ministry}</p>
           </div>

@@ -3,6 +3,13 @@ export interface NavLinkItem {
   href: string;
 }
 
+export interface QuickIntentItem {
+  id: 'syarat' | 'poligon' | 'alur' | 'kontak';
+  title: string;
+  hint: string;
+  href: string;
+}
+
 export interface PtpComparisonItem {
   id: string;
   title: string;
@@ -16,6 +23,8 @@ export interface PtpComparisonItem {
 export interface PtpServiceItem {
   code: string;
   title: string;
+  plainTitle: string;
+  plainSummary: string;
   shortLabel: string;
   channel: 'Online (OSS-RBA)' | 'Loket Kantah';
   summary: string;
@@ -26,6 +35,8 @@ export interface PtpServiceItem {
 export interface AnalysisMapItem {
   id: string;
   title: string;
+  plainTitle: string;
+  plainSummary: string;
   subtitle: string;
   benefit: string;
   usage: string;
@@ -75,6 +86,7 @@ export interface SimbologiItem {
   tintBg: string;
   borderColor: string;
   textColor: string;
+  shortMeaning: string;
   meaning: string;
   implication: string;
 }
@@ -89,6 +101,7 @@ export interface FaqItem {
 export interface DownloadTemplateItem {
   id: string;
   title: string;
+  plainSummary: string;
   reference: string;
   description: string;
   mode: 'external' | 'template';
@@ -187,7 +200,7 @@ export const siteConfig = {
   hero: {
     title: 'Portal Informasi Layanan Pertanahan',
     subtitle:
-      'Panduan terpadu Pertimbangan Teknis Pertanahan (PTP), Peta Analisis Penatagunaan Tanah, cek syarat berkas, hingga pra-cek file poligon SHP dari Seksi Penataan dan Pemberdayaan Kantor Pertanahan Kota Banjarmasin.',
+      'Panduan ringkas Pertimbangan Teknis Pertanahan (PTP), Peta Analisis, cek syarat berkas, hingga pra-cek file poligon SHP dari Seksi Penataan dan Pemberdayaan Kantor Pertanahan Kota Banjarmasin.',
     badges: [
       {
         id: 'sla',
@@ -215,18 +228,48 @@ export const siteConfig = {
     },
   },
 
+  quickIntent: [
+    {
+      id: 'syarat',
+      title: 'Cek Syarat Layanan',
+      hint: 'Cari tahu perlu PTP atau tidak',
+      href: '#cek-syarat',
+    },
+    {
+      id: 'poligon',
+      title: 'Buat & Cek Poligon',
+      hint: 'Video panduan & cek file SHP',
+      href: '#poligon',
+    },
+    {
+      id: 'alur',
+      title: 'Alur & Estimasi Waktu',
+      hint: 'Tahapan proses & hitung 10 hari',
+      href: '#alur',
+    },
+    {
+      id: 'kontak',
+      title: 'Tanya Admin / Lokasi',
+      hint: 'WhatsApp P2 & peta kantor',
+      href: '#kontak',
+    },
+  ] as QuickIntentItem[],
+
   services: {
-    heading: 'Layanan Utama Seksi Penataan & Pemberdayaan',
+    heading: 'Layanan Utama Seksi P2',
     description:
-      'Seksi P2 menyelenggarakan dua kelompok layanan utama berbasis penatagunaan tanah: penerbitan Pertimbangan Teknis Pertanahan (PTP) dan penyusunan Peta Analisis Penatagunaan Tanah.',
+      'Pilih kategori di bawah lalu klik kartu untuk melihat rincian layanan dan ketentuannya.',
     tabs: [
-      { id: 'ptp', label: 'Pertimbangan Teknis Pertanahan (PTP)' },
-      { id: 'peta', label: 'Peta Analisis Penatagunaan Tanah' },
+      { id: 'ptp', label: 'Layanan PTP' },
+      { id: 'peta', label: 'Peta Analisis' },
     ] as const,
     ptpItems: [
       {
         code: 'PTP.01',
         title: 'PKKPR Kegiatan Berusaha',
+        plainTitle: 'Izin Usaha (PKKPR Berusaha)',
+        plainSummary:
+          'Untuk kegiatan usaha lewat OSS-RBA, termasuk perbedaan wilayah KPE Mantuil dan Kawasan Perkotaan.',
         shortLabel: 'Terintegrasi OSS-RBA & GISTARU',
         channel: 'Online (OSS-RBA)',
         summary:
@@ -266,6 +309,9 @@ export const siteConfig = {
       {
         code: 'PTP.02',
         title: 'PKKPR Kegiatan Nonberusaha',
+        plainTitle: 'Bangunan Non-Usaha (Hunian / Sosial)',
+        plainSummary:
+          'Untuk rumah tinggal, rumah ibadah, yayasan sosial, atau fasilitas umum non-komersial.',
         shortLabel: 'Hunian, Sosial, Ibadah, Instansi',
         channel: 'Loket Kantah',
         summary:
@@ -275,6 +321,9 @@ export const siteConfig = {
       {
         code: 'PTP.03',
         title: 'PKKPR / RKKPR Kegiatan Strategis Nasional',
+        plainTitle: 'Proyek Strategis Nasional',
+        plainSummary:
+          'Untuk proyek infrastruktur prioritas nasional maupun percepatan proyek mendesak instansi.',
         shortLabel: 'Proyek Strategis Nasional (PSN)',
         channel: 'Loket Kantah',
         summary:
@@ -285,6 +334,9 @@ export const siteConfig = {
       {
         code: 'PTP.04',
         title: 'Penegasan Status & Rekomendasi Penguasaan Tanah Timbul',
+        plainTitle: 'Penegasan Tanah Timbul',
+        plainSummary:
+          'Kajian status dan rekomendasi penguasaan untuk bidang tanah timbul alami atau sedimentasi.',
         shortLabel: 'Tanah Timbul / Areal Sedimentasi',
         channel: 'Loket Kantah',
         summary:
@@ -295,6 +347,9 @@ export const siteConfig = {
       {
         code: 'PTP.05',
         title: 'Penyelenggaraan Kebijakan Penggunaan & Pemanfaatan Tanah',
+        plainTitle: 'Administrasi & Pendaftaran Hak Tanah',
+        plainSummary:
+          'Kelengkapan untuk pengurusan sertipikat, pemberian hak, atau perubahan penggunaan tanah.',
         shortLabel: 'Administrasi Hak & Kebijakan P4T',
         channel: 'Loket Kantah',
         summary:
@@ -307,6 +362,9 @@ export const siteConfig = {
       {
         id: 'penguasaan',
         title: 'Peta Penguasaan Tanah',
+        plainTitle: 'Peta Penguasaan Tanah',
+        plainSummary:
+          'Memetakan sebaran status penguasaan dan pemilikan bidang agar tidak terjadi tumpang tindih.',
         subtitle: 'Status & Subjek Penguasaan Bidang',
         benefit:
           'Menggambarkan sebaran status penguasaan serta pemilikan tanah pada suatu kawasan untuk mencegah tumpang tindih klaim maupun penguasaan fisik.',
@@ -316,6 +374,9 @@ export const siteConfig = {
       {
         id: 'penggunaan',
         title: 'Peta Penggunaan dan Pemanfaatan Tanah',
+        plainTitle: 'Peta Penggunaan & Pemanfaatan',
+        plainSummary:
+          'Menunjukkan kondisi tutupan dan fungsi lahan aktual di lapangan secara mutakhir.',
         subtitle: 'Kondisi Eksisting Tutupan & Fungsi Lahan',
         benefit:
           'Memetakan pemanfaatan lahan aktual di lapangan (permukiman, perdagangan, jasa, pertanian, badan air) secara terukur dan mutakhir.',
@@ -325,6 +386,9 @@ export const siteConfig = {
       {
         id: 'kemampuan',
         title: 'Peta Kemampuan Tanah',
+        plainTitle: 'Peta Kemampuan Tanah',
+        plainSummary:
+          'Menilai karakteristik fisik, drainase, dan daya dukung lahan rawa maupun tepian sungai.',
         subtitle: 'Karakteristik Fisik & Daya Dukung Lahan',
         benefit:
           'Menganalisis sifat fisik tanah (drainase, genangan, lereng, tekstur, daya dukung) guna menilai kelayakan ekologis dan teknis kawasan rawa/sungai Banjarmasin.',
@@ -334,6 +398,9 @@ export const siteConfig = {
       {
         id: 'kesesuaian',
         title: 'Peta Kesesuaian Penggunaan Tanah terhadap RTRW/RDTR',
+        plainTitle: 'Peta Kesesuaian RTRW / RDTR',
+        plainSummary:
+          'Membandingkan rencana pemanfaatan lahan terhadap aturan pola ruang Kota Banjarmasin.',
         subtitle: 'Sinkronisasi Eksisting vs Pola Ruang',
         benefit:
           'Membandingkan kondisi penggunaan tanah eksisting dengan arahan pola ruang RTRW (Perda 6/2021) dan RDTR Kota Banjarmasin (Perwali 77/2022 & 92/2023).',
@@ -343,6 +410,9 @@ export const siteConfig = {
       {
         id: 'ketersediaan',
         title: 'Peta Ketersediaan Tanah',
+        plainTitle: 'Peta Ketersediaan Tanah',
+        plainSummary:
+          'Mengidentifikasi lahan yang masih tersedia untuk kegiatan usaha maupun fasilitas umum.',
         subtitle: 'Identifikasi Lahan Tersedia & Potensial',
         benefit:
           'Mengidentifikasi bidang tanah yang masih tersedia untuk pengembangan kegiatan berusaha, fasilitas umum, atau penataan ulang kawasan.',
@@ -353,51 +423,54 @@ export const siteConfig = {
   },
 
   wizard: {
-    heading: 'Cek Kebutuhan PTP & Checklist Dokumen',
+    heading: 'Cek Kebutuhan PTP & Syarat Berkas',
     description:
-      'Jawab 2–3 pertanyaan singkat untuk memastikan apakah kegiatan Anda memerlukan Pertimbangan Teknis Pertanahan (PTP), sekaligus mencetak daftar persyaratan siap bawa atau siap unggah.',
+      'Pilih jenis kegiatan Anda di sebelah kiri untuk mengetahui perlu tidaknya PTP beserta daftar dokumennya.',
+    emptyTitle: 'Pilih kategori kegiatan Anda terlebih dahulu',
+    emptyDescription:
+      'Hasil analisis kebutuhan PTP dan checklist dokumen siap cetak akan muncul otomatis di sini.',
     categories: [
       {
         id: 'berusaha' as WizardCategoryId,
         label: 'Kegiatan Berusaha',
-        hint: 'Usaha komersial, perizinan NIB / OSS-RBA',
+        hint: 'Usaha komersial, NIB / OSS-RBA',
       },
       {
         id: 'nonberusaha' as WizardCategoryId,
         label: 'Kegiatan Nonberusaha',
-        hint: 'Rumah tinggal, rumah ibadah, yayasan, sosial',
+        hint: 'Rumah tinggal, rumah ibadah, yayasan',
       },
       {
         id: 'stranas' as WizardCategoryId,
         label: 'Strategis Nasional',
-        hint: 'PSN / Proyek infrastruktur prioritas',
+        hint: 'PSN / proyek infrastruktur prioritas',
       },
       {
         id: 'tanah-timbul' as WizardCategoryId,
         label: 'Tanah Timbul',
-        hint: 'Penegasan status & rekomendasi penguasaan',
+        hint: 'Penegasan status penguasaan tanah timbul',
       },
       {
         id: 'administrasi' as WizardCategoryId,
         label: 'Administrasi & Pendaftaran Tanah',
-        hint: 'Pengurusan hak atas tanah / kebijakan P4T',
+        hint: 'Pengurusan sertipikat atau hak atas tanah',
       },
     ],
     regions: [
       {
         id: 'mantuil' as WizardRegionId,
         label: 'KPE Mantuil',
-        hint: 'RDTR KPE Mantuil (Perwali No. 77/2022 · KKKPR Otomatis)',
+        hint: 'KKKPR Otomatis (Perwali No. 77/2022)',
       },
       {
         id: 'perkotaan' as WizardRegionId,
         label: 'Kawasan Perkotaan Banjarmasin',
-        hint: 'RDTR Perkotaan (Perwali No. 92/2023 · PKKPR Penilaian)',
+        hint: 'PKKPR Penilaian (Perwali No. 92/2023)',
       },
       {
         id: 'umk' as WizardRegionId,
         label: 'Pelaku UMK (Pernyataan Mandiri)',
-        hint: 'Usaha Mikro dan Kecil melalui pernyataan mandiri OSS-RBA',
+        hint: 'Usaha Mikro & Kecil via OSS-RBA',
       },
     ],
     ossSevenRequirements: [
@@ -542,152 +615,158 @@ export const siteConfig = {
   workflow: {
     heading: 'Alur Layanan & Estimasi 10 Hari Kerja',
     description:
-      'Pilih jalur pengajuan yang sesuai dengan jenis kegiatan Anda, lalu hitung estimasi tanggal selesai layanan berdasarkan tanggal pelunasan PNBP.',
+      'Lihat tahapan pengajuan sesuai jalur layanan dan hitung perkiraan selesai sejak pembayaran PNBP.',
     modes: [
-      { id: 'online', label: 'Alur Online (OSS-RBA)' },
-      { id: 'loket', label: 'Alur Loket Kantah' },
+      { id: 'online', label: 'Online (OSS-RBA)' },
+      { id: 'loket', label: 'Loket Kantor' },
     ] as const,
     onlineSteps: [
       {
         step: 1,
         title: 'Pengajuan di OSS-RBA',
-        actor: 'Pemohon · Sistem OSS',
+        actor: 'Pemohon · OSS-RBA',
         description:
-          'Pemohon mengisi KBLI, luas, rencana bangunan, dan mengunggah file poligon SHP (.zip maks. 2 MB) di portal OSS-RBA.',
+          'Isi KBLI, luas lahan, rencana bangunan, dan unggah file poligon SHP (.zip maks. 2 MB).',
       },
       {
         step: 2,
         title: 'Verifikasi di GISTARU-KKPR',
         actor: 'Sistem GISTARU-KKPR',
         description:
-          'Berkas elektronik dan validitas geometri poligon diverifikasi. Jika dinyatakan lengkap, data diteruskan otomatis ke Kantah.',
+          'Kelengkapan dokumen dan validitas poligon diperiksa, lalu diteruskan otomatis ke Kantah.',
       },
       {
         step: 3,
         title: 'Pendaftaran KKP-Web & Billing SIMPONI',
-        actor: 'Kantah Banjarmasin · SIMPONI',
+        actor: 'Kantah · SIMPONI',
         description:
-          'Berkas tercatat di KKP-Web dan terbit Surat Perintah Setor (SPS) / kode billing PNBP melalui SIMPONI (berlaku 7 hari).',
+          'Berkas tercatat di KKP-Web dan terbit kode billing PNBP (masa berlaku 7 hari).',
       },
       {
         step: 4,
         title: 'Pelunasan PNBP & Peninjauan Lapangan',
-        actor: 'Pemohon & Petugas Seksi P2',
+        actor: 'Pemohon & Petugas P2',
         description:
-          'Setelah PNBP lunas, hitungan 10 hari kerja dimulai. Pemohon menghubungi Admin P2 untuk menjadwalkan dan mendampingi petugas lapangan.',
+          'Hitungan 10 hari kerja dimulai saat PNBP lunas. Hubungi Admin P2 untuk jadwal dan dampingi petugas.',
       },
       {
         step: 5,
-        title: 'Analisis, Rapat, & Terbit PTP Elektronik',
+        title: 'Terbit PTP Elektronik',
         actor: 'Tim Seksi P2 · OSS-RBA',
         description:
-          'Tim menyusun peta analisis & risalah PTP, lalu mengunggah hasil PTP ke sistem sebagai dasar penerbitan PKKPR di OSS-RBA.',
+          'Hasil analisis dan risalah PTP diunggah ke sistem sebagai dasar terbitnya PKKPR di OSS.',
       },
     ] as WorkflowStepItem[],
     loketSteps: [
       {
         step: 1,
-        title: 'Penyerahan Berkas di Loket Kantah',
+        title: 'Serahkan Berkas di Loket Kantah',
         actor: 'Pemohon · Loket Pelayanan',
         description:
-          'Untuk Nonberusaha (PTP.02), Stranas (PTP.03), Tanah Timbul (PTP.04), dan Kebijakan P4T (PTP.05), pemohon menyerahkan berkas fisik dan file poligon SHP.',
+          'Untuk Nonberusaha, Stranas, Tanah Timbul, dan Kebijakan P4T, bawa berkas fisik serta file poligon SHP.',
       },
       {
         step: 2,
-        title: 'Pemeriksaan Kelengkapan & Entry KKP-Web',
+        title: 'Pemeriksaan & Entry KKP-Web',
         actor: 'Petugas Loket & Seksi P2',
         description:
-          'Petugas memeriksa kelengkapan syarat administrasi dan validitas poligon SHP, lalu mendaftarkan berkas ke KKP-Web.',
+          'Petugas memeriksa kelengkapan syarat dan validitas poligon lalu mendaftarkan berkas ke KKP-Web.',
       },
       {
         step: 3,
-        title: 'Penerbitan & Pembayaran PNBP (SIMPONI)',
-        actor: 'Pemohon · Bank / Kanal SIMPONI',
+        title: 'Pembayaran PNBP (SIMPONI)',
+        actor: 'Pemohon · Bank / SIMPONI',
         description:
-          'Terbit SPS / kode billing PNBP yang berlaku selama 7 hari kalender. Segera lunasi agar berkas tidak gugur otomatis.',
+          'Lunasi kode billing PNBP maksimal 7 hari kalender sejak terbit agar berkas tidak gugur otomatis.',
       },
       {
         step: 4,
-        title: 'Peninjauan Lapangan & Pengolahan Peta',
-        actor: 'Pemohon & Petugas Seksi P2',
+        title: 'Peninjauan Lapangan & Analisis Peta',
+        actor: 'Pemohon & Petugas P2',
         description:
-          'Hitungan maksimal 10 hari kerja berjalan sejak PNBP lunas. Pemohon mendampingi petugas saat verifikasi batas dan penggunaan tanah.',
+          'Hitungan maks. 10 hari kerja berjalan sejak PNBP lunas. Pemohon mendampingi petugas di lokasi.',
       },
       {
         step: 5,
-        title: 'Penerbitan & Pengambilan Dokumen PTP',
+        title: 'Pengambilan Dokumen PTP',
         actor: 'Kantah Kota Banjarmasin',
         description:
-          'Dokumen Risalah & Peta Pertimbangan Teknis Pertanahan ditandatangani secara resmi dan diserahkan kepada pemohon melalui loket.',
+          'Dokumen Risalah dan Peta PTP resmi ditandatangani dan diambil melalui loket pelayanan.',
       },
     ] as WorkflowStepItem[],
     importantNotes: [
       {
         id: 'billing-7d',
-        title: 'Masa Berlaku Billing 7 Hari',
-        text: 'Kode billing PNBP (SIMPONI) hanya berlaku 7 hari kalender sejak terbit. Jika melewati batas, permohonan otomatis dibatalkan oleh sistem.',
+        title: 'Kode billing berlaku 7 hari',
+        text: 'Lewat 7 hari tanpa pembayaran, berkas dibatalkan otomatis oleh sistem.',
       },
       {
         id: 'sla-10d',
-        title: 'Hitungan 10 Hari Kerja Sejak Lunas',
-        text: 'Jangka waktu penyelesaian maksimal 10 hari kerja baru mulai dihitung setelah pembayaran PNBP terverifikasi lunas.',
+        title: 'Maks. 10 hari kerja sejak lunas',
+        text: 'Waktu proses mulai dihitung setelah pembayaran PNBP terverifikasi lunas.',
       },
       {
         id: 'field-escort',
-        title: 'Wajib Hubungi & Dampingi Petugas',
-        text: 'Pemohon wajib menghubungi Admin P2 untuk penjadwalan dan mendampingi petugas peninjauan lapangan guna menunjukkan batas bidang tanah.',
+        title: 'Wajib hubungi & dampingi petugas',
+        text: 'Konfirmasi jadwal ke Admin P2 dan dampingi petugas menunjukkan batas bidang.',
       },
     ],
     calculator: {
-      title: 'Kalkulator Estimasi 10 Hari Kerja',
+      title: 'Hitung Estimasi 10 Hari Kerja',
+      toggleLabel: 'Hitung estimasi tanggal selesai',
       subtitle:
-        'Masukkan tanggal pelunasan PNBP untuk melihat perkiraan tanggal selesai layanan (otomatis melewati hari Sabtu & Minggu).',
+        'Pilih tanggal pelunasan PNBP untuk melihat perkiraan tanggal selesai (otomatis melewati Sabtu & Minggu).',
       inputLabel: 'Tanggal Pelunasan PNBP',
       disclaimer:
-        'Estimasi ini melewati akhir pekan (Sabtu & Minggu) dan belum memperhitungkan hari libur nasional atau cuti bersama resmi.',
+        'Belum memperhitungkan hari libur nasional atau cuti bersama resmi.',
     },
   },
 
   polygon: {
-    heading: 'Panduan Poligon, Pra-Cek SHP, & Pusat Unduhan',
+    heading: 'Poligon SHP & Pusat Unduhan',
     description:
-      'Pastikan file poligon SHP Anda memenuhi ketentuan teknis sebelum diunggah ke OSS-RBA atau diserahkan ke loket agar terhindar dari penolakan berkas.',
+      'Pelajari cara membuat file poligon atau langsung uji kelengkapan file SHP/GeoJSON Anda di browser.',
+    tabs: [
+      { id: 'panduan', label: 'Panduan Buat Poligon' },
+      { id: 'cek', label: 'Cek File Poligon (SHP/GeoJSON)' },
+    ] as const,
     bhumiCard: {
-      title: 'Cek Peta Bidang & Tata Ruang di BHUMI.atrbpn',
+      title: 'Cek Bidang di BHUMI.atrbpn',
       description:
-        'Gunakan platform geospasial resmi Kementerian ATR/BPN untuk memeriksa posisi bidang tanah, sebaran sertipikat, dan indikasi tata ruang Kota Banjarmasin sebelum membuat poligon.',
+        'Periksa posisi bidang tanah, sebaran sertipikat, dan indikasi tata ruang Kota Banjarmasin sebelum menggambar poligon.',
       buttonLabel: 'Buka Platform BHUMI',
     },
     videoCard: {
       title: 'Video Tutorial Pembuatan Poligon SHP Resmi',
       description:
-        'Panduan langkah demi langkah membuat dan mengekspor file poligon SHP berstandar Kantah Kota Banjarmasin.',
+        'Panduan langkah demi langkah membuat dan mengekspor file poligon sesuai standar Kantah Banjarmasin.',
       openYoutubeLabel: 'Tonton di YouTube',
     },
     pdfGuideCard: {
-      title: 'Panduan Tertulis Pembuatan Poligon (PDF)',
+      title: 'Panduan Tertulis Poligon (PDF)',
       description:
-        'Modul cetak bergambar berisi spesifikasi sistem koordinat, penamaan file, hingga kompresi ZIP 5 komponen SHP.',
+        'Modul cetak berisi pengaturan koordinat, penamaan file, hingga kompresi ZIP 5 komponen SHP.',
       buttonLabel: 'Unduh Panduan PDF',
     },
     checker: {
-      title: 'Mini Pre-Check Poligon (100% di Browser)',
+      title: 'Pra-Cek File Poligon (100% di Browser)',
       subtitle:
-        'Unggah file .zip (Shapefile) atau .geojson Anda. Semua pemeriksaan berjalan lokal di perangkat Anda—file tidak dikirim ke server mana pun.',
+        'File diperiksa lokal di perangkat Anda dan tidak dikirim ke server mana pun.',
       maxSizeMb: 2,
       maxSizeBytes: 2 * 1024 * 1024,
       requiredExtensions: ['.shp', '.shx', '.dbf', '.prj', '.cpg'] as const,
-      dropzonePrompt: 'Tarik file .zip (SHP) atau .geojson ke sini, atau klik untuk memilih file',
-      dropzoneHint: 'Maksimal 2 MB · Wajib berisi .shp, .shx, .dbf, .prj, dan .cpg untuk paket ZIP SHP',
-      sampleButtonLabel: 'Coba Contoh Poligon Banjarmasin',
-      resetButtonLabel: 'Hapus & Cek File Lain',
+      dropzonePrompt: 'Tarik file .zip (SHP) atau .geojson ke sini, atau pilih dari perangkat',
+      dropzoneHint: 'Maks. 2 MB · Paket ZIP SHP wajib memuat .shp, .shx, .dbf, .prj, dan .cpg',
+      sampleButtonLabel: 'Coba dengan Contoh Poligon',
+      resetButtonLabel: 'Cek File Lain',
     },
-    downloadsHeading: 'Pusat Unduhan Formulir Resmi',
+    downloadsHeading: 'Pusat Unduhan Formulir',
     downloads: [
       {
         id: 'surat-permohonan-ptp',
         title: 'Surat Permohonan PTP',
-        reference: 'Formulir Resmi Kantah Kota Banjarmasin',
+        plainSummary: 'Formulir pengajuan PTP melalui Loket Kantor Pertanahan.',
+        reference: 'Formulir Resmi Kantah Banjarmasin',
         description:
           'Format surat permohonan Pertimbangan Teknis Pertanahan untuk pengajuan melalui Loket Kantor Pertanahan.',
         mode: 'external',
@@ -696,7 +775,8 @@ export const siteConfig = {
       {
         id: 'lampiran-20',
         title: 'Surat Permohonan Perubahan Data Poligon',
-        reference: 'Lampiran 20 — Juknis PTP No. 6/JUKNIS-500.NP.01.01/1/2025',
+        plainSummary: 'Digunakan bila perlu memperbaiki koordinat/batas poligon pada berkas berjalan.',
+        reference: 'Lampiran 20 · Juknis PTP 2025',
         description:
           'Digunakan apabila terjadi ketidaksesuaian koordinat/poligon pada permohonan yang sedang berjalan sesuai ketentuan Juknis 2025.',
         mode: 'template',
@@ -704,8 +784,9 @@ export const siteConfig = {
       },
       {
         id: 'lampiran-22',
-        title: 'Formulir Laporan Triwulanan Kemajuan Perolehan Tanah',
-        reference: 'Lampiran 22 — Juknis PTP No. 6/JUKNIS-500.NP.01.01/1/2025',
+        title: 'Formulir Laporan Triwulanan Perolehan Tanah',
+        plainSummary: 'Wajib dilaporkan tiap 3 bulan oleh pemegang PKKPR Kegiatan Berusaha.',
+        reference: 'Lampiran 22 · Juknis PTP 2025',
         description:
           'Wajib dilaporkan setiap 3 bulan oleh pemegang PKKPR Kegiatan Berusaha untuk memantau progres penguasaan/perolehan tanah.',
         mode: 'template',
@@ -715,9 +796,9 @@ export const siteConfig = {
   },
 
   simbologi: {
-    heading: 'Arti Warna Simbologi Peta Hasil PTP',
+    heading: 'Arti Warna Peta Hasil PTP',
     description:
-      'Peta Pertimbangan Teknis Pertanahan menggunakan 3 warna simbologi baku yang menunjukkan tingkat kesesuaian rencana kegiatan terhadap tata ruang dan kondisi pertanahan.',
+      'Tiga warna baku pada peta hasil analisis menunjukkan tingkat kesesuaian lokasi kegiatan Anda:',
     items: [
       {
         id: 'sesuai',
@@ -727,6 +808,8 @@ export const siteConfig = {
         tintBg: '#F0FDF4',
         borderColor: '#BBF7D0',
         textColor: '#166534',
+        shortMeaning:
+          'Selaras dengan tata ruang (RTRW/RDTR) dan aspek pertanahan; kegiatan dapat dilanjutkan sesuai ketentuan.',
         meaning:
           'Rencana penggunaan dan pemanfaatan tanah selaras dengan arahan pola ruang RTRW/RDTR serta aspek penguasaan, penggunaan, dan kemampuan tanah.',
         implication:
@@ -740,6 +823,8 @@ export const siteConfig = {
         tintBg: '#FFFBEB',
         borderColor: '#FDE68A',
         textColor: '#92400E',
+        shortMeaning:
+          'Dapat disetujui dengan pemenuhan syarat teknis tertentu (sempadan, intensitas, atau ketentuan khusus).',
         meaning:
           'Rencana kegiatan dapat disetujui dengan kewajiban memenuhi persyaratan teknis, pembatasan intensitas, sempadan, atau ketentuan khusus lainnya.',
         implication:
@@ -753,6 +838,8 @@ export const siteConfig = {
         tintBg: '#FEF2F2',
         borderColor: '#FECACA',
         textColor: '#991B1B',
+        shortMeaning:
+          'Tidak sesuai pola ruang atau masuk kawasan lindung/wilayah perairan; perlu penyesuaian batas atau lokasi.',
         meaning:
           'Lokasi tidak sesuai dengan peruntukan pola ruang, berada pada kawasan lindung/wilayah perairan, atau bertentangan dengan kebijakan pertanahan.',
         implication:
@@ -762,9 +849,9 @@ export const siteConfig = {
   },
 
   faq: {
-    heading: 'Pertanyaan yang Sering Diajukan (FAQ)',
+    heading: 'Pertanyaan yang Sering Diajukan',
     description:
-      'Hal-hal penting yang wajib dipahami pemohon sebelum dan sesudah penerbitan Pertimbangan Teknis Pertanahan.',
+      'Klik pertanyaan untuk melihat jawaban lengkap terkait ketentuan layanan PTP.',
     items: [
       {
         id: 'faq-1',
@@ -775,7 +862,7 @@ export const siteConfig = {
       },
       {
         id: 'faq-2',
-        tag: 'Peninjauan Lapangan',
+        tag: 'Peninjauan Lapangan · PMK 180/2021',
         question:
           'Bagaimana ketentuan pendampingan lapangan serta biaya transportasi, akomodasi, dan konsumsi petugas?',
         answer:
@@ -790,14 +877,14 @@ export const siteConfig = {
       },
       {
         id: 'faq-4',
-        tag: 'Kewajiban Pasca-Terbit',
+        tag: 'Kewajiban Pasca-Terbit · Lampiran 22',
         question: 'Apa kewajiban pemegang PKKPR Kegiatan Berusaha setelah dokumen terbit?',
         answer:
           'Pemegang PKKPR Kegiatan Berusaha wajib melaporkan kemajuan perolehan tanah secara berkala setiap 3 bulan (triwulanan) kepada Kantor Pertanahan Kota Banjarmasin menggunakan format Lampiran 22 Juknis PTP 2025 yang tersedia di Pusat Unduhan halaman ini.',
       },
       {
         id: 'faq-5',
-        tag: 'Koreksi Berkas',
+        tag: 'Koreksi Berkas · Lampiran 20',
         question: 'Bagaimana solusi jika terjadi kesalahan input poligon atau kode KBLI?',
         answer:
           'Jika terjadi kesalahan mendasar pada kode KBLI atau lokasi permohonan yang tidak sesuai, pemohon dapat mengajukan Tutup Berkas untuk mengulang permohonan secara benar. Apabila yang perlu diperbaiki adalah penyesuaian batas/data poligon pada proses berjalan sesuai ketentuan Juknis 2025, ajukan Surat Permohonan Perubahan Data Poligon (Lampiran 20 Juknis 2025).',
@@ -811,7 +898,7 @@ export const siteConfig = {
       },
       {
         id: 'faq-7',
-        tag: 'Instansi Pemerintah',
+        tag: 'Instansi Pemerintah / PEMDA',
         question: 'Apakah tersedia percepatan untuk proyek mendesak Instansi Pemerintah atau PEMDA?',
         answer:
           'Ya. Sesuai Juknis PTP 2025, tersedia fitur Surat Perintah Setor (SPS) Rp0 dengan status PNBP Terhutang khusus untuk percepatan proyek mendesak milik Instansi Pemerintah maupun Pemerintah Daerah (PEMDA), dengan pemenuhan dokumen administrasi sesuai mekanisme yang ditetapkan.',
@@ -820,24 +907,25 @@ export const siteConfig = {
   },
 
   contact: {
-    heading: 'Konsultasi, Bantuan Poligon, & Lokasi Kantor',
+    heading: 'Konsultasi & Lokasi Kantor',
     description:
-      'Masih ada kendala pembuatan poligon, jadwal peninjauan lapangan, atau kode billing? Kirim pesan terstruktur ke Admin Seksi P2 atau kunjungi langsung Kantor Pertanahan Kota Banjarmasin.',
+      'Kirim pertanyaan terstruktur ke WhatsApp Admin Seksi P2 atau kunjungi langsung Kantor Pertanahan Kota Banjarmasin.',
     whatsappForm: {
-      title: 'Kirim Pesan Cepat ke WhatsApp Admin P2',
-      subtitle: 'Format pesan disusun otomatis agar petugas dapat merespons lebih cepat.',
+      title: 'Tanya Admin Seksi P2 via WhatsApp',
+      subtitle: 'Pesan disusun otomatis agar petugas dapat membantu lebih cepat.',
       topics: [
         'Pembuatan Poligon',
         'Tanya Syarat',
         'Jadwal Peninjauan Lapangan',
         'Kode Billing',
       ] as const,
-      buttonLabel: 'Buka WhatsApp Admin P2',
+      buttonLabel: 'Kirim ke WhatsApp Admin P2',
     },
     officePolygonDocs: {
-      title: 'Butuh Bantuan Pembuatan Poligon di Kantor?',
+      toggleLabel: 'Butuh dibantu buat poligon di kantor?',
+      title: '4 Dokumen Bawaan untuk Bantuan Pembuatan Poligon',
       subtitle:
-        'Jika Anda kesulitan membuat file SHP secara mandiri, petugas Seksi P2 siap membantu di kantor. Pastikan membawa 4 dokumen berikut:',
+        'Bawa dokumen berikut ke Kantor Pertanahan jika Anda kesulitan membuat file SHP sendiri:',
       items: [
         'Fotokopi Alas Hak / Sertipikat / Sporadik bidang tanah',
         'Fotokopi Perjanjian Sewa / Pinjam Pakai (jika pemohon bukan pemilik tanah)',
@@ -853,7 +941,7 @@ export const siteConfig = {
     'Permen ATR/BPN No. 13 Tahun 2021 tentang Pelaksanaan KKPR dan SPPR',
     'PMK No. 180/PMK.02/2021 tentang Jenis dan Tarif PNBP Kebutuhan Mendesak ATR/BPN',
     'Perda Kota Banjarmasin No. 6 Tahun 2021 tentang RTRW Kota Banjarmasin',
-    'Perwali Banjarmasin No. 77 Tahun 2022 tentang RDTR KPE Mantuil',
+    'Perwali Banjarmasin No. 77 Tahun 2022 tentang RDTR KPE\u00A0Mantuil',
     'Perwali Banjarmasin No. 92 Tahun 2023 tentang RDTR Kawasan Perkotaan Banjarmasin',
   ],
 };
@@ -868,21 +956,21 @@ export function resolveWizardOutcome(
       const isMantuil = region === 'mantuil';
       return {
         needPtp: false,
-        ptpCode: isMantuil ? 'KKKPR Otomatis (Tanpa PTP)' : 'Pernyataan Mandiri UMK (Tanpa PTP)',
-        badgeText: 'TIDAK MEMERLUKAN PTP',
+        ptpCode: isMantuil ? 'KKKPR Otomatis' : 'Pernyataan Mandiri UMK',
+        badgeText: 'Tidak Perlu PTP',
         headline: isMantuil
-          ? 'Pemegang KKKPR KPE Mantuil tidak memerlukan PTP.'
+          ? 'Usaha di KPE Mantuil tidak memerlukan PTP.'
           : 'Pelaku UMK (Pernyataan Mandiri OSS) tidak memerlukan PTP.',
         explanation:
           'Pemegang KKKPR KPE Mantuil, PKKPR Otomatis, maupun Pernyataan Mandiri UMK TIDAK memerlukan Pertimbangan Teknis Pertanahan (PTP) selama tidak melanjutkan ke layanan administrasi atau pendaftaran hak atas tanah di Kantor Pertanahan.',
         channelNote:
-          'Lanjutkan proses perizinan berusaha Anda secara langsung melalui portal OSS-RBA sesuai dokumen KKKPR/Pernyataan Mandiri yang terbit.',
+          'Lanjutkan perizinan langsung melalui portal OSS-RBA sesuai dokumen yang terbit.',
         legalBasis: isMantuil
           ? 'Perwali Banjarmasin No. 77/2022 (RDTR KPE Mantuil) & Juknis PTP No. 6/JUKNIS-500.NP.01.01/1/2025'
           : 'Permen ATR/BPN No. 13/2021 & Juknis PTP No. 6/JUKNIS-500.NP.01.01/1/2025',
-        checklistTitle: 'Dokumen yang Perlu Disimpan Pemohon',
+        checklistTitle: 'Arsip Dokumen yang Perlu Disimpan',
         checklistSubtitle:
-          'Simpan arsip elektronik berikut sebagai bukti kesesuaian ruang berusaha Anda:',
+          'Simpan salinan elektronik berikut sebagai bukti kesesuaian ruang Anda:',
         documents: [
           {
             id: 'exempt-1',
@@ -898,7 +986,7 @@ export function resolveWizardOutcome(
             id: 'exempt-3',
             label: 'Arsip koordinat/poligon lokasi usaha sesuai isian OSS-RBA',
             detail:
-              'Apabila di kemudian hari ingin mengurus sertipikat/pendaftaran hak di Kantah, barulah mengajukan PTP.05.',
+              'Jika nanti ingin mengurus sertipikat/pendaftaran hak di Kantah, barulah mengajukan PTP.05.',
           },
         ],
       };
@@ -908,42 +996,40 @@ export function resolveWizardOutcome(
       return {
         needPtp: true,
         ptpCode: 'PTP.05',
-        badgeText: 'MEMERLUKAN PTP.05 (LOKET KANTAH)',
+        badgeText: 'Perlu PTP · Loket Kantor',
         headline:
-          'Diperlukan PTP.05 untuk melanjutkan layanan administrasi / pendaftaran hak di Kantah.',
+          'Perlu PTP untuk melanjutkan pengurusan sertipikat / hak tanah di Kantah.',
         explanation:
-          'Meskipun KKKPR KPE Mantuil atau Pernyataan Mandiri UMK tidak memerlukan PTP pada tahap OSS, pengurusan lanjutan berupa pendaftaran hak atau administrasi pertanahan di Kantor Pertanahan tetap memerlukan PTP.05 (Penyelenggaraan Kebijakan Penggunaan & Pemanfaatan Tanah).',
+          'Meskipun KKKPR KPE Mantuil atau Pernyataan Mandiri UMK tidak memerlukan PTP di OSS, lanjutan pendaftaran hak atau administrasi pertanahan di Kantor Pertanahan tetap memerlukan PTP.05.',
         channelNote:
-          'Pengajuan dilakukan melalui Loket Kantor Pertanahan Kota Banjarmasin dengan membawa berkas di bawah ini.',
+          'Ajukan melalui Loket Kantor Pertanahan Kota Banjarmasin dengan membawa berkas berikut.',
         legalBasis:
           'Permen ATR/BPN No. 12/2021 & Juknis PTP No. 6/JUKNIS-500.NP.01.01/1/2025',
-        checklistTitle: 'Checklist Persyaratan PTP.05 (Loket Kantah)',
+        checklistTitle: 'Checklist Persyaratan (PTP.05 — Loket Kantor)',
         checklistSubtitle:
-          'Centang setiap berkas yang sudah Anda siapkan sebelum datang ke loket:',
+          'Centang berkas yang sudah Anda siapkan sebelum datang ke loket:',
         documents: siteConfig.wizard.loketBaseDocuments.administrasi,
       };
     }
 
-    // Berusaha — Kawasan Perkotaan Banjarmasin (PKKPR Penilaian)
     return {
       needPtp: true,
       ptpCode: 'PTP.01',
-      badgeText: 'MEMERLUKAN PTP.01 (ONLINE OSS-RBA)',
+      badgeText: 'Perlu PTP · Online OSS-RBA',
       headline:
-        'Kegiatan berusaha di Kawasan Perkotaan Banjarmasin memerlukan PTP.01 melalui OSS-RBA.',
+        'Kegiatan usaha di Kawasan Perkotaan Banjarmasin memerlukan PTP via OSS-RBA.',
       explanation:
         lanjutSertipikat
-          ? 'Permohonan PKKPR Kegiatan Berusaha Anda diproses melalui PTP.01 secara elektronik di OSS-RBA. Setelah PKKPR & PTP terbit, hasil tersebut menjadi kelengkapan saat pengurusan administrasi/pendaftaran hak di Kantah.'
-          : 'Permohonan PKKPR Kegiatan Berusaha di Kawasan Perkotaan Banjarmasin melalui mekanisme penilaian kesesuaian ruang dan penerbitan PTP.01 oleh Kantor Pertanahan Kota Banjarmasin.',
-      channelNote:
-        'Diajukan 100% online melalui OSS-RBA → GISTARU-KKPR → KKP-Web → SIMPONI.',
+          ? 'Permohonan PKKPR Kegiatan Berusaha Anda diproses secara elektronik (PTP.01) lewat OSS-RBA. Hasilnya menjadi kelengkapan saat pengurusan sertipikat atau hak tanah di Kantah.'
+          : 'Permohonan PKKPR Kegiatan Berusaha di Kawasan Perkotaan Banjarmasin melalui penilaian kesesuaian ruang dan penerbitan PTP.01 oleh Kantor Pertanahan Kota Banjarmasin.',
+      channelNote: '100% online via OSS-RBA → GISTARU-KKPR → KKP-Web → SIMPONI.',
       noPhysicalFileNote:
-        'Penting: Untuk PTP.01 PKKPR Berusaha via OSS-RBA, pemohon TIDAK perlu membawa berkas fisik ke loket Kantah karena seluruh persyaratan telah diverifikasi melalui sistem OSS-RBA & GISTARU-KKPR.',
+        'Tidak perlu membawa berkas fisik ke loket Kantah — seluruh syarat PTP.01 telah diverifikasi secara elektronik melalui sistem OSS-RBA & GISTARU-KKPR.',
       legalBasis:
         'Pasal 7 Permen ATR/BPN No. 13/2021, Perda No. 6/2021, Perwali No. 92/2023, & Juknis PTP 2025',
-      checklistTitle: '7 Persyaratan Unggah OSS-RBA (Pasal 7 Permen ATR/BPN No. 13/2021)',
+      checklistTitle: '7 Persyaratan Unggah OSS-RBA',
       checklistSubtitle:
-        'Pastikan ke-7 data berikut siap & akurat sebelum mengunggah permohonan di OSS-RBA:',
+        'Siapkan 7 data berikut (Pasal 7 Permen ATR/BPN No. 13/2021) sebelum mengisi OSS-RBA:',
       documents: siteConfig.wizard.ossSevenRequirements,
     };
   }
@@ -952,17 +1038,16 @@ export function resolveWizardOutcome(
     return {
       needPtp: true,
       ptpCode: 'PTP.02',
-      badgeText: 'MEMERLUKAN PTP.02 (LOKET KANTAH)',
-      headline: 'Kegiatan Nonberusaha memerlukan PTP.02 melalui Loket Kantah.',
+      badgeText: 'Perlu PTP · Loket Kantor',
+      headline: 'Kegiatan Nonberusaha memerlukan PTP melalui Loket Kantah.',
       explanation:
-        'Permohonan PKKPR Kegiatan Nonberusaha (hunian pribadi, sosial, keagamaan, atau non-komersial lainnya) memerlukan Pertimbangan Teknis Pertanahan jenis PTP.02.',
+        'Permohonan PKKPR Kegiatan Nonberusaha (hunian pribadi, sosial, rumah ibadah, atau non-komersial lainnya) memerlukan Pertimbangan Teknis Pertanahan jenis PTP.02.',
       channelNote:
-        'Ajukan langsung melalui Loket Pelayanan Kantor Pertanahan Kota Banjarmasin (Senin–Jumat, 09.00–15.00 WITA).',
+        'Ajukan melalui Loket Pelayanan Kantor Pertanahan Kota Banjarmasin (Senin–Jumat, 09.00–15.00 WITA).',
       legalBasis:
         'Permen ATR/BPN No. 12/2021, Permen ATR/BPN No. 13/2021, & Juknis PTP 2025',
-      checklistTitle: 'Checklist Persyaratan PTP.02 (Nonberusaha)',
-      checklistSubtitle:
-        'Centang setiap dokumen yang sudah lengkap sebelum diserahkan ke loket:',
+      checklistTitle: 'Checklist Persyaratan (PTP.02 — Nonberusaha)',
+      checklistSubtitle: 'Centang dokumen yang sudah siap sebelum ke loket:',
       documents: siteConfig.wizard.loketBaseDocuments.nonberusaha,
     };
   }
@@ -971,15 +1056,15 @@ export function resolveWizardOutcome(
     return {
       needPtp: true,
       ptpCode: 'PTP.03',
-      badgeText: 'MEMERLUKAN PTP.03 (STRATEGIS NASIONAL)',
-      headline: 'Kegiatan Strategis Nasional memerlukan PTP.03.',
+      badgeText: 'Perlu PTP · Strategis Nasional',
+      headline: 'Kegiatan Strategis Nasional memerlukan PTP (PTP.03).',
       explanation:
-        'Penerbitan PKKPR/RKKPR Kegiatan Strategis Nasional memerlukan analisis teknis pertanahan PTP.03. Proyek mendesak Instansi Pemerintah/PEMDA dapat memanfaatkan skema SPS Rp0 PNBP Terhutang.',
+        'Penerbitan PKKPR/RKKPR Kegiatan Strategis Nasional memerlukan kajian teknis pertanahan PTP.03. Proyek mendesak Instansi Pemerintah/PEMDA dapat memanfaatkan skema SPS Rp0 PNBP Terhutang.',
       channelNote:
         'Dikoordinasikan melalui Loket Pelayanan & Seksi P2 Kantor Pertanahan Kota Banjarmasin.',
       legalBasis:
         'Permen ATR/BPN No. 12/2021 & Juknis PTP No. 6/JUKNIS-500.NP.01.01/1/2025',
-      checklistTitle: 'Checklist Persyaratan PTP.03 (Kegiatan Strategis Nasional)',
+      checklistTitle: 'Checklist Persyaratan (PTP.03 — Strategis Nasional)',
       checklistSubtitle: 'Pastikan kelengkapan dokumen instansi & data spasial berikut:',
       documents: siteConfig.wizard.loketBaseDocuments.stranas,
     };
@@ -989,15 +1074,15 @@ export function resolveWizardOutcome(
     return {
       needPtp: true,
       ptpCode: 'PTP.04',
-      badgeText: 'MEMERLUKAN PTP.04 (TANAH TIMBUL)',
-      headline: 'Penegasan Status & Rekomendasi Penguasaan Tanah Timbul memerlukan PTP.04.',
+      badgeText: 'Perlu PTP · Tanah Timbul',
+      headline: 'Penegasan status penguasaan Tanah Timbul memerlukan PTP (PTP.04).',
       explanation:
-        'Diperlukan kajian teknis pertanahan untuk memastikan status penguasaan, riwayat terbentuknya tanah timbul, serta kesesuaiannya dengan tata ruang dan ketentuan sempadan perairan.',
+        'Diperlukan kajian teknis pertanahan untuk memastikan status penguasaan, riwayat terbentuknya tanah timbul, serta kesesuaiannya terhadap tata ruang dan sempadan perairan.',
       channelNote:
         'Diajukan melalui Loket Pelayanan Kantor Pertanahan Kota Banjarmasin.',
       legalBasis:
         'Permen ATR/BPN No. 12/2021 & Juknis PTP No. 6/JUKNIS-500.NP.01.01/1/2025',
-      checklistTitle: 'Checklist Persyaratan PTP.04 (Tanah Timbul)',
+      checklistTitle: 'Checklist Persyaratan (PTP.04 — Tanah Timbul)',
       checklistSubtitle: 'Siapkan berkas riwayat penguasaan fisik dan data lokasi berikut:',
       documents: siteConfig.wizard.loketBaseDocuments.tanahTimbul,
     };
@@ -1006,16 +1091,16 @@ export function resolveWizardOutcome(
   return {
     needPtp: true,
     ptpCode: 'PTP.05',
-    badgeText: 'MEMERLUKAN PTP.05 (KEBIJAKAN P4T)',
+    badgeText: 'Perlu PTP · Loket Kantor',
     headline:
-      'Layanan Administrasi & Pendaftaran Tanah memerlukan PTP.05 sesuai ketentuan.',
+      'Layanan Administrasi & Pendaftaran Tanah memerlukan PTP (PTP.05).',
     explanation:
-      'Pertimbangan Teknis Pertanahan jenis PTP.05 digunakan dalam penyelenggaraan kebijakan penggunaan dan pemanfaatan tanah serta kelengkapan layanan pemberian/pendaftaran hak atas tanah di Kantah.',
+      'Pertimbangan Teknis Pertanahan jenis PTP.05 digunakan dalam penyelenggaraan kebijakan penggunaan dan pemanfaatan tanah serta kelengkapan pendaftaran hak atas tanah di Kantah.',
     channelNote:
       'Diajukan melalui Loket Pelayanan Kantor Pertanahan Kota Banjarmasin.',
     legalBasis:
       'Permen ATR/BPN No. 12/2021 & Juknis PTP No. 6/JUKNIS-500.NP.01.01/1/2025',
-    checklistTitle: 'Checklist Persyaratan PTP.05 (Administrasi & Pendaftaran Tanah)',
+    checklistTitle: 'Checklist Persyaratan (PTP.05 — Administrasi & Hak Tanah)',
     checklistSubtitle: 'Lengkapi seluruh berkas di bawah sebelum menuju loket:',
     documents: siteConfig.wizard.loketBaseDocuments.administrasi,
   };
