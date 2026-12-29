@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   AlertCircle,
   CalendarDays,
-  ChevronDown,
+  CheckCircle2,
   Clock,
   UserCheck,
 } from 'lucide-react';
@@ -19,12 +19,18 @@ const HIGHLIGHT_ICONS = {
   'field-escort': UserCheck,
 } as const;
 
+/**
+ * Mid-page Deep Navy (#0B3563) dark rhythm breaker:
+ * Vertical editorial stepper (01–05) with interactive Gold progress line fill
+ * adapted from 21st.dev #51235 ("Progress stepper" by @xevrion),
+ * paired with a high-contrast crisp white 10-working-day calculator card
+ * and a translucent 3-point info strip.
+ */
 export function WorkflowSection() {
   const [mode, setMode] = useState<'online' | 'loket'>('online');
-  const [calcOpen, setCalcOpen] = useState<boolean>(false);
+  const [activeStepIdx, setActiveStepIdx] = useState<number>(0);
   const [paidDate, setPaidDate] = useState<string>(() => getTodayInputValue());
   const pillId = useId();
-  const calcPanelId = useId();
   const reduceMotion = useReducedMotion() ?? false;
 
   const steps =
@@ -37,251 +43,281 @@ export function WorkflowSection() {
     [paidDate],
   );
 
+  const progressRatio =
+    steps.length > 1 ? activeStepIdx / (steps.length - 1) : 1;
+
   return (
     <section
       id="alur"
-      className="no-print mx-auto max-w-6xl px-3 pt-16 sm:px-6 sm:pt-24"
+      className="no-print relative overflow-hidden bg-gradient-to-b from-[#0B3563] to-[#08294E] py-16 text-white sm:py-24"
     >
-      <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
-        <div className="max-w-xl">
-          <h2 className="font-display text-2xl font-extrabold text-[#0B3563] sm:text-3xl">
-            {siteConfig.workflow.heading}
-          </h2>
-          <p className="mt-2 max-w-[60ch] text-[15px] text-[#475569] sm:text-base">
-            {siteConfig.workflow.description}
-          </p>
+      {/* Subtle topographic lines on dark navy */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 600"
+        fill="none"
+        preserveAspectRatio="xMidYMid slice"
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.09]"
+      >
+        <path
+          d="M-80 120 C 260 40, 520 210, 860 110 C 1120 35, 1300 140, 1520 90"
+          stroke="#93C5FD"
+          strokeWidth="1.5"
+        />
+        <path
+          d="M-80 480 C 280 410, 560 550, 920 460 C 1180 395, 1340 490, 1520 440"
+          stroke="#F5B800"
+          strokeWidth="1.2"
+        />
+      </svg>
+
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+          <div className="max-w-xl">
+            <h2 className="font-display text-2xl font-extrabold text-white sm:text-3xl">
+              {siteConfig.workflow.heading}
+            </h2>
+            <p className="mt-2 max-w-[60ch] text-[15px] text-[#D4E5F7] sm:text-base">
+              {siteConfig.workflow.description}
+            </p>
+          </div>
+
+          {/* Toggle Online vs Loket */}
+          <div
+            role="tablist"
+            aria-label="Jalur Pengajuan Layanan"
+            className="inline-grid w-full grid-cols-2 gap-1 rounded-2xl border border-white/15 bg-[#061B33]/65 p-1.5 sm:w-auto"
+          >
+            {siteConfig.workflow.modes.map((item) => {
+              const selected = mode === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => {
+                    setMode(item.id);
+                    setActiveStepIdx(0);
+                  }}
+                  className={`relative isolate min-h-[44px] rounded-xl px-5 text-sm font-extrabold transition-colors duration-150 ${
+                    selected
+                      ? 'text-[#061B33]'
+                      : 'text-[#D4E5F7] hover:text-white'
+                  }`}
+                >
+                  {selected && (
+                    <motion.span
+                      layoutId={`workflow-toggle-${pillId}`}
+                      aria-hidden="true"
+                      transition={
+                        reduceMotion
+                          ? { duration: 0 }
+                          : { type: 'spring', stiffness: 420, damping: 34 }
+                      }
+                      className="absolute inset-0 -z-10 rounded-xl bg-[#F5B800]"
+                    />
+                  )}
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Toggle Online vs Loket */}
-        <div
-          role="tablist"
-          aria-label="Jalur Pengajuan Layanan"
-          className="inline-grid w-full grid-cols-2 gap-1 rounded-xl border border-[#E2E8F0] bg-white p-1 sm:w-auto"
-        >
-          {siteConfig.workflow.modes.map((item) => {
-            const selected = mode === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                onClick={() => setMode(item.id)}
-                className={`relative isolate min-h-[44px] rounded-lg px-4 text-sm font-semibold transition-colors duration-150 ${
-                  selected ? 'text-white' : 'text-[#475569] hover:text-[#0B3563]'
-                }`}
+        <div className="mt-9 grid grid-cols-1 gap-7 lg:grid-cols-12 lg:items-start">
+          {/* Left: Editorial Vertical Stepper (01–05) with Animated Gold Track */}
+          <div className="lg:col-span-7">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3.5">
+              <h3 className="font-display text-base font-extrabold text-white sm:text-lg">
+                {mode === 'online'
+                  ? 'OSS-RBA → GISTARU-KKPR → KKP-Web → SIMPONI'
+                  : 'Alur Pengajuan di Loket Kantor Pertanahan'}
+              </h3>
+              <span className="rounded-full border border-[#F5B800]/35 bg-[#F5B800]/15 px-3 py-1 text-xs font-bold text-[#FCD34D]">
+                {mode === 'online' ? 'PTP.01' : 'PTP.02 – PTP.05'}
+              </span>
+            </div>
+
+            <AnimatePresence mode="wait">
+              <motion.ol
+                key={mode}
+                aria-label="Tahapan Proses Layanan PTP"
+                initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="relative space-y-3 pl-7 sm:pl-9"
               >
-                {selected && (
+                {/* Continuous Gold-accented vertical progress rail on the left */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-5 bottom-5 left-2.5 w-0.5 rounded-full bg-white/18 sm:left-3"
+                >
                   <motion.span
-                    layoutId={`workflow-toggle-${pillId}`}
-                    aria-hidden="true"
+                    className="block h-full w-full origin-top rounded-full bg-[#F5B800]"
+                    initial={false}
+                    animate={{ scaleY: Math.max(0.18, progressRatio) }}
                     transition={
                       reduceMotion
                         ? { duration: 0 }
-                        : { type: 'spring', stiffness: 420, damping: 34 }
+                        : { duration: 0.28, ease: [0.77, 0, 0.175, 1] }
                     }
-                    className="absolute inset-0 -z-10 rounded-lg bg-[#0B3563]"
                   />
-                )}
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="mt-7 grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Slim Vertical Stepper */}
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6 lg:col-span-7">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#F1F5F9] pb-3.5">
-            <h3 className="font-display text-base font-bold text-[#0F172A]">
-              {mode === 'online'
-                ? 'OSS-RBA → GISTARU-KKPR → KKP-Web → SIMPONI'
-                : 'Alur Pengajuan di Loket Kantor'}
-            </h3>
-            <span className="text-xs font-medium text-[#64748B]">
-              {mode === 'online' ? 'PTP.01' : 'PTP.02 – PTP.05'}
-            </span>
-          </div>
-
-          <AnimatePresence mode="wait">
-            <motion.ol
-              key={mode}
-              initial={reduceMotion ? false : { opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
-              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="space-y-4"
-            >
-              {steps.map((step, index) => {
-                const isLast = index === steps.length - 1;
-                return (
-                  <li key={step.step} className="flex items-start gap-3.5">
-                    <div className="flex flex-col items-center">
-                      <span className="tabular-nums flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#CBD5E1] bg-[#F8FAFC] font-display text-xs font-bold text-[#0B3563]">
-                        {step.step}
-                      </span>
-                      {!isLast && (
-                        <span
-                          aria-hidden="true"
-                          className="mt-1 h-full min-h-[22px] w-px bg-[#E2E8F0]"
-                        />
-                      )}
-                    </div>
-                    <div className="pb-0.5">
-                      <div className="flex flex-wrap items-baseline gap-x-2">
-                        <h4 className="font-display text-sm font-bold text-[#0F172A]">
-                          {step.title}
-                        </h4>
-                        <span className="text-xs text-[#64748B]">
-                          {step.actor}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 text-sm leading-relaxed text-[#475569]">
-                        {step.description}
-                      </p>
-                    </div>
-                  </li>
-                );
-              })}
-            </motion.ol>
-          </AnimatePresence>
-        </div>
-
-        {/* Compact Progressive-Disclosure Calculator */}
-        <div className="lg:col-span-5 lg:self-start">
-          <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white">
-            <div className="p-5 sm:p-6">
-              <div className="flex items-start gap-3">
-                <CalendarDays
-                  className="mt-0.5 h-5 w-5 shrink-0 text-[#0B3563]"
-                  aria-hidden="true"
-                />
-                <div>
-                  <h3 className="font-display text-base font-bold text-[#0F172A]">
-                    {siteConfig.workflow.calculator.title}
-                  </h3>
-                  <p className="mt-1 text-sm text-[#475569]">
-                    {siteConfig.workflow.calculator.subtitle}
-                  </p>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                aria-expanded={calcOpen}
-                aria-controls={calcPanelId}
-                onClick={() => setCalcOpen((prev) => !prev)}
-                className="mt-4 inline-flex min-h-[44px] w-full items-center justify-between rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 text-sm font-semibold text-[#0B3563] transition-colors hover:border-[#0B3563]"
-              >
-                <span>
-                  {calcOpen
-                    ? 'Sembunyikan kalkulator'
-                    : siteConfig.workflow.calculator.toggleLabel}
                 </span>
-                <ChevronDown
-                  aria-hidden="true"
-                  className={`h-4 w-4 transition-transform duration-200 ${
-                    calcOpen ? 'rotate-180' : ''
-                  }`}
-                />
-              </button>
-            </div>
 
-            <AnimatePresence initial={false}>
-              {calcOpen && (
-                <motion.div
-                  id={calcPanelId}
-                  initial={
-                    reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }
-                  }
-                  animate={
-                    reduceMotion
-                      ? { opacity: 1 }
-                      : { height: 'auto', opacity: 1 }
-                  }
-                  exit={
-                    reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }
-                  }
-                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                  className="overflow-hidden border-t border-[#E2E8F0]"
-                >
-                  <div className="space-y-4 bg-[#F8FAFC] p-5 sm:p-6">
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <label
-                          htmlFor="pnbp-paid-date"
-                          className="text-xs font-semibold text-[#334155]"
-                        >
-                          {siteConfig.workflow.calculator.inputLabel}
-                        </label>
-                        <button
-                          type="button"
-                          onClick={() => setPaidDate(getTodayInputValue())}
-                          className="min-h-[36px] rounded-lg px-2 text-xs font-semibold text-[#0B3563] hover:bg-white"
-                        >
-                          Hari ini
-                        </button>
-                      </div>
-                      <input
-                        id="pnbp-paid-date"
-                        type="date"
-                        value={paidDate}
-                        onChange={(e) => setPaidDate(e.target.value)}
-                        className="tabular-nums mt-1.5 min-h-[44px] w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 text-sm font-medium text-[#0F172A] focus:border-[#0B3563]"
+                {steps.map((step, index) => {
+                  const isActive = index === activeStepIdx;
+                  const isReached = index <= activeStepIdx;
+                  return (
+                    <li key={step.step} className="relative">
+                      {/* Node dot aligned on the vertical Gold rail */}
+                      <span
+                        aria-hidden="true"
+                        className={`absolute top-6 -left-[22px] flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 transition-colors duration-200 sm:-left-[28px] ${
+                          isReached
+                            ? 'border-[#F5B800] bg-[#F5B800]'
+                            : 'border-white/45 bg-[#0B3563]'
+                        }`}
                       />
-                    </div>
 
-                    {estimate ? (
-                      <div className="border-t border-[#E2E8F0] pt-4">
-                        <p className="text-xs font-medium text-[#64748B]">
-                          Estimasi selesai (10 hari kerja)
-                        </p>
-                        <p className="mt-1 font-display text-xl font-extrabold text-[#0B3563]">
-                          {estimate.endDateFormatted}
-                        </p>
-                        <p className="tabular-nums mt-1 text-xs text-[#475569]">
-                          {estimate.calendarDays} hari kalender (
-                          {estimate.weekendDaysSkipped} Sabtu/Minggu dilewati).{' '}
-                          {siteConfig.workflow.calculator.disclaimer}
-                        </p>
-                      </div>
-                    ) : (
-                      <p className="text-xs font-medium text-[#991B1B]">
-                        Pilih tanggal pelunasan PNBP yang valid.
-                      </p>
-                    )}
-                  </div>
-                </motion.div>
-              )}
+                      <button
+                        type="button"
+                        onClick={() => setActiveStepIdx(index)}
+                        aria-current={isActive ? 'step' : undefined}
+                        className={`group flex w-full items-start gap-4 rounded-2xl border p-4 text-left transition-colors duration-150 sm:p-4.5 ${
+                          isActive
+                            ? 'border-[#F5B800]/50 bg-white/12'
+                            : 'border-white/10 bg-white/[0.04] hover:border-white/25 hover:bg-white/[0.08]'
+                        }`}
+                      >
+                        <span
+                          className={`tabular-nums shrink-0 font-display text-2xl font-extrabold leading-none tracking-tight sm:text-3xl ${
+                            isReached ? 'text-[#F5B800]' : 'text-[#7AA7D9]'
+                          }`}
+                        >
+                          {step.code}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                            <h4 className="font-display text-base font-extrabold text-white">
+                              {step.title}
+                            </h4>
+                            <span className="text-xs font-semibold text-[#B8D2EC]">
+                              {step.actor}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-sm leading-relaxed text-[#DCE8F7]">
+                            {step.description}
+                          </p>
+                        </div>
+                      </button>
+                    </li>
+                  );
+                })}
+              </motion.ol>
             </AnimatePresence>
           </div>
-        </div>
-      </div>
 
-      {/* 1 Calm Neutral Note Strip (replacing 3 bright yellow boxes) */}
-      <div className="mt-5 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]">
-        <div className="grid grid-cols-1 divide-y divide-[#E2E8F0] md:grid-cols-3 md:divide-x md:divide-y-0">
-          {siteConfig.workflow.importantNotes.map((note) => {
-            const Icon =
-              HIGHLIGHT_ICONS[note.id as keyof typeof HIGHLIGHT_ICONS] ?? Clock;
-            return (
-              <div key={note.id} className="flex items-start gap-3 p-4 sm:p-5">
-                <Icon
-                  className="mt-0.5 h-4.5 w-4.5 shrink-0 text-[#0B3563]"
-                  aria-hidden="true"
-                />
-                <div>
-                  <p className="font-display text-sm font-bold text-[#0F172A]">
-                    {note.title}
-                  </p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-[#475569]">
-                    {note.text}
-                  </p>
+          {/* Right: Crisp High-Contrast White Card for 10 Working Days Calculator */}
+          <div className="lg:col-span-5 lg:sticky lg:top-24">
+            <div className="overflow-hidden rounded-3xl bg-white text-[#0F172A] shadow-spotlight">
+              <div className="border-b border-[#E2E8F0] bg-[#F8FAFC] p-5 sm:p-6">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0B3563] text-[#F5B800]">
+                    <CalendarDays className="h-5.5 w-5.5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3 className="font-display text-lg font-extrabold text-[#0B3563]">
+                      {siteConfig.workflow.calculator.title}
+                    </h3>
+                    <p className="mt-1 text-sm leading-relaxed text-[#475569]">
+                      {siteConfig.workflow.calculator.subtitle}
+                    </p>
+                  </div>
                 </div>
               </div>
-            );
-          })}
+
+              <div className="p-5 sm:p-6">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <label
+                      htmlFor="pnbp-paid-date"
+                      className="text-xs font-bold text-[#334155]"
+                    >
+                      {siteConfig.workflow.calculator.inputLabel}
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setPaidDate(getTodayInputValue())}
+                      className="min-h-[36px] rounded-lg px-2.5 text-xs font-bold text-[#0B3563] transition-colors hover:bg-[#EDF3FA]"
+                    >
+                      Gunakan hari ini
+                    </button>
+                  </div>
+                  <input
+                    id="pnbp-paid-date"
+                    type="date"
+                    value={paidDate}
+                    onChange={(e) => setPaidDate(e.target.value)}
+                    className="tabular-nums mt-1.5 min-h-[48px] w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 text-sm font-semibold text-[#0F172A] focus:border-[#0B3563] focus:bg-white"
+                  />
+                </div>
+              </div>
+
+              {estimate ? (
+                <div className="border-t border-[#DCE5F0] bg-[#EFF5FC] p-5 sm:p-6">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#0B3563]">
+                    <CheckCircle2
+                      className="h-4 w-4 shrink-0 text-[#047857]"
+                      aria-hidden="true"
+                    />
+                    <span>Perkiraan selesai (maks. 10 hari kerja)</span>
+                  </div>
+                  <p className="mt-2 font-display text-xl font-extrabold text-[#0B3563] sm:text-2xl">
+                    {estimate.endDateFormatted}
+                  </p>
+                  <p className="tabular-nums mt-2 text-xs leading-relaxed text-[#334155]">
+                    Total <strong>{estimate.calendarDays} hari kalender</strong>{' '}
+                    ({estimate.weekendDaysSkipped} hari Sabtu/Minggu dilewati).
+                  </p>
+                  <p className="mt-2.5 border-t border-[#DCE5F0] pt-2.5 text-xs text-[#475569]">
+                    {siteConfig.workflow.calculator.disclaimer}
+                  </p>
+                </div>
+              ) : (
+                <p className="border-t border-[#FECACA] bg-[#FEF2F2] px-5 py-4 text-xs font-semibold text-[#991B1B] sm:px-6">
+                  Pilih tanggal pelunasan PNBP yang valid untuk menghitung estimasi.
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* 3 Important Notes Translucent Glass Strip (bg-white/10) */}
+        <div className="mt-8 rounded-2xl border border-white/15 bg-white/10 backdrop-blur-sm">
+          <div className="grid grid-cols-1 divide-y divide-white/15 md:grid-cols-3 md:divide-x md:divide-y-0">
+            {siteConfig.workflow.importantNotes.map((note) => {
+              const Icon =
+                HIGHLIGHT_ICONS[note.id as keyof typeof HIGHLIGHT_ICONS] ??
+                Clock;
+              return (
+                <div key={note.id} className="flex items-start gap-3 p-4 sm:p-5">
+                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F5B800]/18 text-[#F5B800]">
+                    <Icon className="h-4.5 w-4.5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="font-display text-sm font-extrabold text-white">
+                      {note.title}
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-[#DCE8F7]">
+                      {note.text}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

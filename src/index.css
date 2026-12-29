@@ -1,17 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: "Source Sans 3", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Official ATR/BPN Civic-Tech Rhythm Palette */
   --color-navy: #0B3563;
-  --color-navy-deep: #072445;
-  --color-navy-muted: #1B4B82;
-  --color-navy-tint: #EDF3FA;
+  --color-navy-deep: #07213F;
+  --color-navy-midnight: #061B33;
+  --color-navy-slate: #102A43;
+  --color-navy-elevated: #173756;
   --color-gold: #F5B800;
-  --color-gold-hover: #DDA500;
-  --color-gold-deep: #8C6300;
-  --color-gold-tint: #FEF8E6;
-  --color-surface: #F8FAFC;
+  --color-gold-hover: #E0A800;
+  --color-gold-soft: #FEF7DC;
+  --color-mist: #EDF2F7;
+  --color-ivory: #FAF8F3;
+  --color-slate-band: #F1F5F9;
 }
 
 @layer base {
@@ -20,9 +25,10 @@
     font-size: 16px;
     scroll-behavior: smooth;
     scroll-padding-top: 5.5rem;
-    background-color: #F8FAFC;
+    background-color: #EDF2F7;
     color: #0F172A;
     caret-color: #0B3563;
+    scrollbar-color: #94A3B8 #EDF2F7;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -33,7 +39,7 @@
 
   body {
     overflow-x: clip;
-    background-color: #F8FAFC;
+    background-color: #EDF2F7;
     color: #0F172A;
     line-height: 1.6;
   }
@@ -50,11 +56,11 @@
 
   ::selection {
     background-color: #F5B800;
-    color: #072445;
+    color: #061B33;
   }
 
   :focus-visible {
-    outline: 2px solid #0B3563;
+    outline: 2px solid #F5B800;
     outline-offset: 2px;
   }
 
@@ -67,19 +73,61 @@
   font-variant-numeric: tabular-nums;
 }
 
-.shadow-ambient {
+/* Layered civic elevation shadows (offset + soft blur, never flat hairline boxes) */
+.shadow-card {
   box-shadow:
-    0 1px 2px rgba(11, 53, 99, 0.04),
-    0 8px 24px -8px rgba(11, 53, 99, 0.08);
+    0 1px 2px rgba(7, 33, 63, 0.05),
+    0 10px 26px -10px rgba(7, 33, 63, 0.11);
 }
 
-.shadow-ambient-lg {
+.shadow-card-hover {
   box-shadow:
-    0 2px 4px rgba(11, 53, 99, 0.04),
-    0 16px 36px -12px rgba(11, 53, 99, 0.14);
+    0 2px 6px rgba(7, 33, 63, 0.06),
+    0 18px 38px -14px rgba(7, 33, 63, 0.18);
 }
 
-/* Ensure Leaflet map layers never overlap sticky navbar */
+.shadow-spotlight {
+  box-shadow:
+    0 4px 12px rgba(6, 27, 51, 0.2),
+    0 22px 46px -14px rgba(6, 27, 51, 0.36);
+}
+
+.shadow-dock {
+  box-shadow:
+    0 4px 12px rgba(6, 27, 51, 0.14),
+    0 16px 36px -6px rgba(6, 27, 51, 0.3);
+}
+
+/* Ultra-subtle cartographic coordinate grid for Polygon & Download band */
+.bg-cartographic-grid {
+  background-color: #F1F5F9;
+  background-image:
+    linear-gradient(to right, rgba(11, 53, 99, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 53, 99, 0.055) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Native <dialog> modal scroll containment & backdrop (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgba(6, 27, 51, 0.58);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Native <details> summary marker cleanup for custom directional cue */
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Ensure Leaflet map layers never overlap sticky header or floating mobile dock */
 .leaflet-pane {
   z-index: 10 !important;
 }
@@ -89,16 +137,17 @@
 }
 .leaflet-control-attribution {
   font-size: 12px !important;
-  background: rgba(255, 255, 255, 0.9) !important;
+  background: rgba(255, 255, 255, 0.92) !important;
 }
 
-/* Dedicated print layout for Wizard Checklist PDF */
+/* Dedicated ink-saving white print layout for Wizard Checklist PDF */
 @media print {
   @page {
     size: A4;
     margin: 14mm;
   }
 
+  html,
   body {
     background: #ffffff !important;
     color: #0F172A !important;
@@ -110,6 +159,7 @@
 
   .print-only-root {
     display: block !important;
+    background: #ffffff !important;
     box-shadow: none !important;
     border: none !important;
     padding: 0 !important;
@@ -117,6 +167,7 @@
   }
 
   #cek-syarat {
+    background: #ffffff !important;
     padding: 0 !important;
     margin: 0 !important;
   }

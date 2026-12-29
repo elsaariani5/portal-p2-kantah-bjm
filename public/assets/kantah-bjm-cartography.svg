@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Ilustrasi Arsitektur Gedung Biru dan Kartografi Persil Kantor Pertanahan Kota Banjarmasin</title>
+  <desc id="desc">Visualisasi vektor arsitektur tampak depan Gedung Biru Kantor Pertanahan Kota Banjarmasin berpadu garis kontur topografi dan poligon persil tanah.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="800" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#07213F" />
+      <stop offset="55%" stop-color="#0B3563" />
+      <stop offset="100%" stop-color="#13457A" />
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#1E40AF" stop-opacity="0.2" />
+    </linearGradient>
+    <linearGradient id="goldBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F5B800" />
+      <stop offset="100%" stop-color="#FCD34D" />
+    </linearGradient>
+    <pattern id="coordGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" stroke="#93C5FD" stroke-opacity="0.12" stroke-width="0.75" />
+    </pattern>
+    <pattern id="parcelHatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#F5B800" stroke-opacity="0.22" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <!-- Base atmospheric canvas -->
+  <rect width="800" height="520" fill="url(#sky)" />
+  <rect width="800" height="520" fill="url(#coordGrid)" />
+
+  <!-- Topographic contour curves (Sungai Martapura & Banjarmasin terrain) -->
+  <g stroke="#93C5FD" stroke-opacity="0.2" stroke-width="1.2">
+    <path d="M-40 120 C 120 70, 260 165, 430 110 C 600 55, 700 130, 840 85" />
+    <path d="M-40 165 C 140 115, 290 210, 460 150 C 630 90, 720 165, 840 125" />
+    <path d="M-40 430 C 140 390, 320 465, 510 415 C 650 380, 740 430, 840 400" />
+    <path d="M-40 468 C 160 435, 340 495, 540 450 C 680 420, 755 462, 840 442" />
+  </g>
+
+  <!-- Highlighted cadastral parcel polygon overlay in upper-right quadrant -->
+  <g>
+    <polygon points="565,58 725,44 756,142 624,168 548,118" fill="url(#parcelHatch)" stroke="#F5B800" stroke-width="1.6" stroke-dasharray="5 3" />
+    <circle cx="565" cy="58" r="3.5" fill="#F5B800" />
+    <circle cx="725" cy="44" r="3.5" fill="#F5B800" />
+    <circle cx="756" cy="142" r="3.5" fill="#F5B800" />
+    <circle cx="624" cy="168" r="3.5" fill="#F5B800" />
+    <circle cx="548" cy="118" r="3.5" fill="#F5B800" />
+    <line x1="652" y1="90" x2="652" y2="122" stroke="#F5B800" stroke-opacity="0.65" stroke-width="1" />
+    <line x1="636" y1="106" x2="668" y2="106" stroke="#F5B800" stroke-opacity="0.65" stroke-width="1" />
+    <circle cx="652" cy="106" r="10" stroke="#F5B800" stroke-opacity="0.6" stroke-width="1.2" />
+  </g>
+
+  <!-- Secondary parcel lines left -->
+  <g stroke="#BFDBFE" stroke-opacity="0.22" stroke-width="1">
+    <polygon points="44,82 178,62 204,148 76,166" />
+    <line x1="112" y1="72" x2="140" y2="157" />
+    <circle cx="44" cy="82" r="2.5" fill="#93C5FD" fill-opacity="0.5" />
+    <circle cx="178" cy="62" r="2.5" fill="#93C5FD" fill-opacity="0.5" />
+  </g>
+
+  <!-- Architectural elevation: Gedung Biru Kantah Kota Banjarmasin -->
+  <g transform="translate(88, 138)">
+    <!-- Ground plane & plaza steps -->
+    <rect x="-12" y="252" width="648" height="10" rx="3" fill="#061B33" fill-opacity="0.7" />
+    <line x1="-28" y1="252" x2="652" y2="252" stroke="#93C5FD" stroke-opacity="0.45" stroke-width="1.5" />
+
+    <!-- Left Wing -->
+    <rect x="24" y="102" width="166" height="150" rx="4" fill="#0F3D70" stroke="#93C5FD" stroke-opacity="0.48" stroke-width="1.5" />
+    <rect x="24" y="102" width="166" height="12" fill="#1E5799" />
+    <!-- Left Wing Windows (2 floors x 4 bays) -->
+    <g fill="url(#glass)" stroke="#93C5FD" stroke-opacity="0.5" stroke-width="1">
+      <rect x="42" y="128" width="26" height="36" rx="2" />
+      <rect x="78" y="128" width="26" height="36" rx="2" />
+      <rect x="114" y="128" width="26" height="36" rx="2" />
+      <rect x="150" y="128" width="26" height="36" rx="2" />
+      <rect x="42" y="182" width="26" height="44" rx="2" />
+      <rect x="78" y="182" width="26" height="44" rx="2" />
+      <rect x="114" y="182" width="26" height="44" rx="2" />
+      <rect x="150" y="182" width="26" height="44" rx="2" />
+    </g>
+
+    <!-- Right Wing -->
+    <rect x="434" y="102" width="166" height="150" rx="4" fill="#0F3D70" stroke="#93C5FD" stroke-opacity="0.48" stroke-width="1.5" />
+    <rect x="434" y="102" width="166" height="12" fill="#1E5799" />
+    <!-- Right Wing Windows -->
+    <g fill="url(#glass)" stroke="#93C5FD" stroke-opacity="0.5" stroke-width="1">
+      <rect x="450" y="128" width="26" height="36" rx="2" />
+      <rect x="486" y="128" width="26" height="36" rx="2" />
+      <rect x="522" y="128" width="26" height="36" rx="2" />
+      <rect x="558" y="128" width="26" height="36" rx="2" />
+      <rect x="450" y="182" width="26" height="44" rx="2" />
+      <rect x="486" y="182" width="26" height="44" rx="2" />
+      <rect x="522" y="182" width="26" height="44" rx="2" />
+      <rect x="558" y="182" width="26" height="44" rx="2" />
+    </g>
+
+    <!-- Central Pavilion (Gedung Biru Main Facade) -->
+    <rect x="184" y="54" width="256" height="198" rx="5" fill="#0B3563" stroke="#DBEAFE" stroke-opacity="0.7" stroke-width="1.8" />
+    <!-- Signature Banjar-inspired pitched roof silhouette -->
+    <path d="M168 58 L312 10 L456 58 Z" fill="#154B87" stroke="#DBEAFE" stroke-opacity="0.75" stroke-width="1.8" stroke-linejoin="round" />
+    <path d="M214 54 L312 22 L410 54" stroke="#F5B800" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Gold civic fascia stripe -->
+    <rect x="186" y="64" width="252" height="6" fill="url(#goldBar)" />
+
+    <!-- Central Curtain Wall Glass -->
+    <g fill="url(#glass)" stroke="#BFDBFE" stroke-opacity="0.6" stroke-width="1.1">
+      <rect x="210" y="88" width="44" height="58" rx="2" />
+      <rect x="266" y="88" width="92" height="58" rx="2" />
+      <rect x="370" y="88" width="44" height="58" rx="2" />
+    </g>
+    <!-- Emblem seal medallion above entrance -->
+    <circle cx="312" cy="117" r="16" fill="#07213F" stroke="#F5B800" stroke-width="2" />
+    <path d="M304 123 L312 108 L320 123 Z" stroke="#F5B800" stroke-width="1.8" stroke-linejoin="round" />
+    <circle cx="312" cy="119" r="2.2" fill="#F5B800" />
+
+    <!-- Entrance Portico Canopy & Columns -->
+    <rect x="220" y="160" width="184" height="12" rx="2" fill="#1E5799" stroke="#DBEAFE" stroke-opacity="0.7" stroke-width="1.2" />
+    <rect x="220" y="169" width="184" height="3" fill="#F5B800" />
+    <g fill="#E2EEFA" fill-opacity="0.88">
+      <rect x="234" y="172" width="10" height="80" rx="1" />
+      <rect x="272" y="172" width="10" height="80" rx="1" />
+      <rect x="342" y="172" width="10" height="80" rx="1" />
+      <rect x="380" y="172" width="10" height="80" rx="1" />
+    </g>
+    <!-- Main Entrance Doors -->
+    <rect x="290" y="186" width="44" height="66" rx="2" fill="#07213F" stroke="#93C5FD" stroke-opacity="0.7" stroke-width="1.3" />
+    <line x1="312" y1="186" x2="312" y2="252" stroke="#93C5FD" stroke-opacity="0.55" stroke-width="1.2" />
+    <!-- Entrance steps -->
+    <rect x="252" y="242" width="120" height="5" rx="1" fill="#BFDBFE" fill-opacity="0.35" />
+    <rect x="242" y="247" width="140" height="5" rx="1" fill="#BFDBFE" fill-opacity="0.5" />
+
+    <!-- Flagpole & Courtyard trees (clean linework) -->
+    <line x1="60" y1="252" x2="60" y2="178" stroke="#DBEAFE" stroke-opacity="0.7" stroke-width="1.5" />
+    <path d="M60 180 L84 180 L84 188 L60 188 Z" fill="#DC2626" fill-opacity="0.9" />
+    <path d="M60 188 L84 188 L84 196 L60 196 Z" fill="#FFFFFF" fill-opacity="0.92" />
+
+    <!-- Subtle architectural measurement ticks -->
+    <g stroke="#93C5FD" stroke-opacity="0.35" stroke-width="1">
+      <line x1="24" y1="274" x2="600" y2="274" />
+      <line x1="24" y1="268" x2="24" y2="280" />
+      <line x1="184" y1="268" x2="184" y2="280" />
+      <line x1="440" y1="268" x2="440" y2="280" />
+      <line x1="600" y1="268" x2="600" y2="280" />
+    </g>
+  </g>
+
+  <!-- Corner Cartographic Frame Brackets & Compass North -->
+  <g stroke="#F5B800" stroke-opacity="0.65" stroke-width="1.5">
+    <path d="M24 44 L24 24 L44 24" />
+    <path d="M756 24 L776 24 L776 44" />
+    <path d="M24 476 L24 496 L44 496" />
+    <path d="M756 496 L776 496 L776 476" />
+  </g>
+  <!-- Minimal North indicator -->
+  <g transform="translate(56, 462)">
+    <circle cx="0" cy="0" r="16" stroke="#93C5FD" stroke-opacity="0.4" stroke-width="1.2" />
+    <polygon points="0,-11 4.5,4 0,0.5 -4.5,4" fill="#F5B800" />
+    <text x="0" y="13" text-anchor="middle" fill="#DBEAFE" font-family="ui-monospace, monospace" font-size="7.5" font-weight="700">U</text>
+  </g>
+
+  <!-- Bottom Coordinate Bar Metadata -->
+  <text x="86" y="466" fill="#DCE8F7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" letter-spacing="0.06em">
+    GEDUNG BIRU · KANTAH KOTA BANJARMASIN · 3°20'13.9"S 114°37'44.4"E
+  </text>
+</svg>

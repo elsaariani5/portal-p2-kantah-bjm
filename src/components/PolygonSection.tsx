@@ -15,7 +15,6 @@ import {
   FileText,
   Layers,
   Map as MapIcon,
-  Printer,
   RotateCcw,
   Satellite,
   Upload,
@@ -23,10 +22,6 @@ import {
   Youtube,
 } from 'lucide-react';
 import { siteConfig } from '../data/siteConfig';
-import {
-  downloadOfficialTemplateDoc,
-  printOfficialTemplate,
-} from '../utils/witaStatus';
 
 interface ComponentPresence {
   ext: string;
@@ -104,7 +99,10 @@ function normalizeToFeatureCollection(raw: unknown): FeatureCollection | null {
     geometry?: Geometry;
   };
 
-  if (candidate.type === 'FeatureCollection' && Array.isArray(candidate.features)) {
+  if (
+    candidate.type === 'FeatureCollection' &&
+    Array.isArray(candidate.features)
+  ) {
     return candidate as FeatureCollection;
   }
   if (candidate.type === 'Feature' && candidate.geometry) {
@@ -279,7 +277,7 @@ export function PolygonSection() {
         color: '#0B3563',
         weight: 2.5,
         fillColor: '#F5B800',
-        fillOpacity: 0.32,
+        fillOpacity: 0.34,
       },
     }).addTo(map);
 
@@ -480,485 +478,527 @@ export function PolygonSection() {
   return (
     <section
       id="poligon"
-      className="no-print mx-auto max-w-6xl px-3 pt-16 sm:px-6 sm:pt-24"
+      className="no-print bg-cartographic-grid py-16 sm:py-24"
     >
-      <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
-        <div className="max-w-xl">
-          <h2 className="font-display text-2xl font-extrabold text-[#0B3563] sm:text-3xl">
-            {siteConfig.polygon.heading}
-          </h2>
-          <p className="mt-2 max-w-[60ch] text-[15px] text-[#475569] sm:text-base">
-            {siteConfig.polygon.description}
-          </p>
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+          <div className="max-w-xl">
+            <h2 className="font-display text-2xl font-extrabold text-[#0B3563] sm:text-3xl">
+              {siteConfig.polygon.heading}
+            </h2>
+            <p className="mt-2 max-w-[60ch] text-[15px] text-[#334155] sm:text-base">
+              {siteConfig.polygon.description}
+            </p>
+          </div>
+
+          {/* 2 Clean Animated Tabs */}
+          <div
+            role="tablist"
+            aria-label="Menu Panduan dan Cek Poligon"
+            className="inline-grid w-full grid-cols-1 gap-1 rounded-2xl bg-white p-1.5 shadow-card sm:w-auto sm:grid-cols-2"
+          >
+            {siteConfig.polygon.tabs.map((tab) => {
+              const isSelected = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  id={`polygon-tab-${tab.id}`}
+                  aria-selected={isSelected}
+                  aria-controls={`polygon-panel-${tab.id}`}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative isolate min-h-[44px] rounded-xl px-4 text-sm font-bold transition-colors duration-150 ${
+                    isSelected
+                      ? 'text-white'
+                      : 'text-[#334155] hover:text-[#0B3563]'
+                  }`}
+                >
+                  {isSelected && (
+                    <motion.span
+                      layoutId={`polygon-tab-${tabPillId}`}
+                      aria-hidden="true"
+                      transition={
+                        reduceMotion
+                          ? { duration: 0 }
+                          : { type: 'spring', stiffness: 420, damping: 34 }
+                      }
+                      className="absolute inset-0 -z-10 rounded-xl bg-[#0B3563]"
+                    />
+                  )}
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* 2 Clean Tabs: Panduan Buat Poligon vs Cek File Poligon */}
-        <div
-          role="tablist"
-          aria-label="Menu Panduan dan Cek Poligon"
-          className="inline-grid w-full grid-cols-1 gap-1 rounded-xl border border-[#E2E8F0] bg-white p-1 sm:w-auto sm:grid-cols-2"
-        >
-          {siteConfig.polygon.tabs.map((tab) => {
-            const isSelected = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                id={`polygon-tab-${tab.id}`}
-                aria-selected={isSelected}
-                aria-controls={`polygon-panel-${tab.id}`}
-                onClick={() => setActiveTab(tab.id)}
-                className={`relative isolate min-h-[44px] rounded-lg px-4 text-sm font-semibold transition-colors duration-150 ${
-                  isSelected ? 'text-white' : 'text-[#475569] hover:text-[#0B3563]'
-                }`}
-              >
-                {isSelected && (
-                  <motion.span
-                    layoutId={`polygon-tab-${tabPillId}`}
-                    aria-hidden="true"
-                    transition={
-                      reduceMotion
-                        ? { duration: 0 }
-                        : { type: 'spring', stiffness: 420, damping: 34 }
-                    }
-                    className="absolute inset-0 -z-10 rounded-lg bg-[#0B3563]"
-                  />
-                )}
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <AnimatePresence mode="wait">
-        {activeTab === 'panduan' ? (
-          <motion.div
-            key="panduan"
-            id="polygon-panel-panduan"
-            role="tabpanel"
-            aria-labelledby="polygon-tab-panduan"
-            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-7 grid grid-cols-1 gap-5 lg:grid-cols-12"
-          >
-            {/* Video Tutorial */}
-            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6 lg:col-span-7">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-display text-base font-bold text-[#0F172A]">
-                  {siteConfig.polygon.videoCard.title}
-                </h3>
-                <a
-                  href={siteConfig.links.youtubePolygonUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-semibold text-[#0B3563] hover:underline"
-                >
-                  <Youtube className="h-4 w-4 text-[#DC2626]" aria-hidden="true" />
-                  <span>{siteConfig.polygon.videoCard.openYoutubeLabel}</span>
-                </a>
-              </div>
-              <p className="mt-1 text-sm text-[#475569]">
-                {siteConfig.polygon.videoCard.description}
-              </p>
-
-              <div className="mt-4 aspect-video w-full overflow-hidden rounded-xl bg-[#0F172A]">
-                <iframe
-                  src={`https://www.youtube.com/embed/${siteConfig.links.youtubePolygonId}`}
-                  title={siteConfig.polygon.videoCard.title}
-                  loading="lazy"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                  className="h-full w-full border-0"
-                />
-              </div>
-            </div>
-
-            {/* BHUMI + PDF Guide in one calm divided white card */}
-            <div className="flex flex-col divide-y divide-[#E2E8F0] overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white lg:col-span-5">
-              <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
-                <div>
-                  <div className="flex items-start gap-2.5">
-                    <Compass
-                      className="mt-0.5 h-5 w-5 shrink-0 text-[#0B3563]"
-                      aria-hidden="true"
-                    />
-                    <h3 className="font-display text-base font-bold text-[#0F172A]">
-                      {siteConfig.polygon.bhumiCard.title}
-                    </h3>
-                  </div>
-                  <p className="mt-2 text-sm leading-relaxed text-[#475569]">
-                    {siteConfig.polygon.bhumiCard.description}
-                  </p>
-                </div>
-                <a
-                  href={siteConfig.links.bhumi}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#0B3563] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#072445]"
-                >
-                  <span>{siteConfig.polygon.bhumiCard.buttonLabel}</span>
-                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                </a>
-              </div>
-
-              <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
-                <div>
-                  <div className="flex items-start gap-2.5">
-                    <FileText
-                      className="mt-0.5 h-5 w-5 shrink-0 text-[#0B3563]"
-                      aria-hidden="true"
-                    />
-                    <h3 className="font-display text-base font-bold text-[#0F172A]">
-                      {siteConfig.polygon.pdfGuideCard.title}
-                    </h3>
-                  </div>
-                  <p className="mt-2 text-sm leading-relaxed text-[#475569]">
-                    {siteConfig.polygon.pdfGuideCard.description}
-                  </p>
-                </div>
-                <a
-                  href={siteConfig.links.polygonPdfGuide}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-4 text-sm font-semibold text-[#0B3563] transition-colors hover:border-[#0B3563] hover:bg-[#F8FAFC]"
-                >
-                  <Download className="h-4 w-4" aria-hidden="true" />
-                  <span>{siteConfig.polygon.pdfGuideCard.buttonLabel}</span>
-                </a>
-              </div>
-            </div>
-          </motion.div>
-        ) : (
-          <motion.div
-            key="cek"
-            id="polygon-panel-cek"
-            role="tabpanel"
-            aria-labelledby="polygon-tab-cek"
-            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-7 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white"
-          >
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".zip,.geojson,.json"
-              aria-label="Pilih file poligon ZIP atau GeoJSON"
-              onChange={(e) => {
-                const selected = e.target.files?.[0];
-                if (selected) void processFile(selected);
-              }}
-              className="sr-only"
-            />
-
-            {!result ? (
-              /* Clean Initial Upload Dropzone — Leaflet map stays hidden until file/sample loaded */
-              <div
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setIsDragging(true);
-                }}
-                onDragLeave={() => setIsDragging(false)}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setIsDragging(false);
-                  const dropped = e.dataTransfer.files?.[0];
-                  if (dropped) void processFile(dropped);
-                }}
-                className={`flex flex-col items-center justify-center px-5 py-10 text-center transition-colors sm:px-10 sm:py-12 ${
-                  isDragging ? 'bg-[#EDF3FA]' : 'bg-white'
-                }`}
-              >
-                <Upload
-                  className="h-8 w-8 text-[#0B3563]"
-                  aria-hidden="true"
-                />
-                <h3 className="mt-3.5 font-display text-lg font-bold text-[#0F172A]">
-                  {isProcessing
-                    ? 'Memeriksa file poligon...'
-                    : siteConfig.polygon.checker.title}
-                </h3>
-                <p className="mt-1.5 max-w-[54ch] text-sm text-[#475569]">
-                  {siteConfig.polygon.checker.dropzonePrompt}.{' '}
-                  {siteConfig.polygon.checker.subtitle}
-                </p>
-                <p className="mt-1 text-xs text-[#64748B]">
-                  {siteConfig.polygon.checker.dropzoneHint}
-                </p>
-
-                <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
-                  <button
-                    type="button"
-                    disabled={isProcessing}
-                    onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#0B3563] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#072445] disabled:opacity-60"
-                  >
-                    <Upload className="h-4 w-4" aria-hidden="true" />
-                    <span>Pilih File .ZIP / .GeoJSON</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={loadSamplePolygon}
-                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-5 text-sm font-semibold text-[#0B3563] transition-colors hover:border-[#0B3563] hover:bg-[#F8FAFC]"
-                  >
-                    <Layers className="h-4 w-4" aria-hidden="true" />
-                    <span>{siteConfig.polygon.checker.sampleButtonLabel}</span>
-                  </button>
-                </div>
-
-                {errorMsg && (
-                  <p
-                    role="alert"
-                    className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-[#991B1B]"
-                  >
-                    <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{errorMsg}</span>
-                  </p>
-                )}
-              </div>
-            ) : (
-              /* Revealed Validation Report + Interactive Leaflet Map */
-              <div className="grid grid-cols-1 divide-y divide-[#E2E8F0] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
-                <div className="flex flex-col justify-between bg-[#F8FAFC] p-5 sm:p-6 lg:col-span-5">
-                  <div className="space-y-4">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="truncate font-display text-sm font-bold text-[#0F172A]">
-                          {result.fileName}
-                        </p>
-                        <p className="mt-0.5 text-xs text-[#64748B]">
-                          {result.fileType === 'zip'
-                            ? 'Shapefile (.zip)'
-                            : 'GeoJSON'}{' '}
-                          · {result.featureCount} fitur poligon
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={resetChecker}
-                        className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-xs font-semibold text-[#334155] hover:bg-[#F1F5F9]"
-                      >
-                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{siteConfig.polygon.checker.resetButtonLabel}</span>
-                      </button>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3.5 text-sm">
-                      <span className="text-[#475569]">Ukuran (Maks. 2 MB)</span>
-                      <span
-                        className={`tabular-nums inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                          result.sizeOk
-                            ? 'bg-[#DCFCE7] text-[#166534]'
-                            : 'bg-[#FEE2E2] text-[#991B1B]'
-                        }`}
-                      >
-                        {result.sizeOk ? (
-                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        ) : (
-                          <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                        )}
-                        {formatFileSize(result.fileSizeBytes)}
-                      </span>
-                    </div>
-
-                    {result.components && (
-                      <div className="border-t border-[#E2E8F0] pt-3.5">
-                        <p className="text-xs font-semibold text-[#334155]">
-                          Kelengkapan 5 Komponen SHP:
-                        </p>
-                        <div className="mt-2 flex flex-wrap gap-1.5">
-                          {result.components.map((comp) => (
-                            <span
-                              key={comp.ext}
-                              className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-xs font-semibold ${
-                                comp.found
-                                  ? 'bg-[#DCFCE7] text-[#166534]'
-                                  : 'bg-[#FEE2E2] text-[#991B1B]'
-                              }`}
-                            >
-                              {comp.found ? (
-                                <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                              ) : (
-                                <XCircle className="h-3 w-3" aria-hidden="true" />
-                              )}
-                              {comp.ext}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="grid grid-cols-2 gap-3 border-t border-[#E2E8F0] pt-3.5">
-                      <div>
-                        <span className="block text-xs text-[#64748B]">
-                          Estimasi Luas (m²)
-                        </span>
-                        <span className="tabular-nums font-display text-lg font-extrabold text-[#0B3563]">
-                          {result.areaSqm > 0
-                            ? `${NUM_M2.format(result.areaSqm)} m²`
-                            : '—'}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="block text-xs text-[#64748B]">
-                          Estimasi Luas (Ha)
-                        </span>
-                        <span className="tabular-nums font-display text-lg font-extrabold text-[#0B3563]">
-                          {result.areaSqm > 0
-                            ? `${NUM_HA.format(result.areaHa)} Ha`
-                            : '—'}
-                        </span>
-                      </div>
-                    </div>
-
-                    {result.warning && (
-                      <p className="flex items-start gap-2 border-t border-[#E2E8F0] pt-3.5 text-xs leading-relaxed text-[#475569]">
-                        <AlertCircle
-                          className="mt-0.5 h-4 w-4 shrink-0 text-[#0B3563]"
-                          aria-hidden="true"
-                        />
-                        <span>{result.warning}</span>
-                      </p>
-                    )}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-4 text-xs font-semibold text-[#0B3563] hover:border-[#0B3563]"
-                  >
-                    <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Unggah File Lain</span>
-                  </button>
-                </div>
-
-                <div className="flex flex-col p-5 sm:p-6 lg:col-span-7">
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-xs font-medium text-[#64748B]">
-                      Peta Kota Banjarmasin (
-                      <span className="tabular-nums">
-                        {siteConfig.institution.coordinates.label}
-                      </span>
-                      )
-                    </p>
-                    <div
-                      role="group"
-                      aria-label="Pilih tampilan peta"
-                      className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-0.5"
-                    >
-                      <button
-                        type="button"
-                        aria-pressed={basemap === 'road'}
-                        onClick={() => setBasemap('road')}
-                        className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-3 text-xs font-semibold transition-colors ${
-                          basemap === 'road'
-                            ? 'bg-[#0B3563] text-white'
-                            : 'text-[#475569] hover:text-[#0B3563]'
-                        }`}
-                      >
-                        <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Peta Jalan</span>
-                      </button>
-                      <button
-                        type="button"
-                        aria-pressed={basemap === 'satellite'}
-                        onClick={() => setBasemap('satellite')}
-                        className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-3 text-xs font-semibold transition-colors ${
-                          basemap === 'satellite'
-                            ? 'bg-[#0B3563] text-white'
-                            : 'text-[#475569] hover:text-[#0B3563]'
-                        }`}
-                      >
-                        <Satellite className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Satelit</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  <div
-                    ref={mapContainerRef}
-                    aria-label="Peta interaktif pratinjau poligon Kota Banjarmasin"
-                    className="h-[340px] w-full overflow-hidden rounded-xl bg-[#E2E8F0] sm:h-[380px]"
-                  />
-                </div>
-              </div>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Compact Row List: Pusat Unduhan Formulir */}
-      <div className="mt-7">
-        <h3 className="font-display text-base font-bold text-[#0B3563]">
-          {siteConfig.polygon.downloadsHeading}
-        </h3>
-        <div className="mt-3 divide-y divide-[#E2E8F0] rounded-2xl border border-[#E2E8F0] bg-white">
-          {siteConfig.polygon.downloads.map((item) => (
-            <div
-              key={item.id}
-              className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:px-5"
+        <AnimatePresence mode="wait">
+          {activeTab === 'panduan' ? (
+            <motion.div
+              key="panduan"
+              id="polygon-panel-panduan"
+              role="tabpanel"
+              aria-labelledby="polygon-tab-panduan"
+              initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-12"
             >
-              <div className="flex items-start gap-3">
-                <FileText
-                  className="mt-0.5 h-5 w-5 shrink-0 text-[#0B3563]"
-                  aria-hidden="true"
-                />
-                <div>
-                  <div className="flex flex-wrap items-baseline gap-x-2">
-                    <h4 className="font-display text-sm font-bold text-[#0F172A]">
-                      {item.title}
-                    </h4>
-                    <span className="text-xs text-[#64748B]">
-                      {item.reference}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-xs text-[#475569]">
-                    {item.plainSummary}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
-                {item.mode === 'external' && item.href ? (
+              {/* Video Tutorial Card */}
+              <div className="rounded-3xl bg-white p-5 shadow-card sm:p-6 lg:col-span-7">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-display text-base font-extrabold text-[#0F172A]">
+                    {siteConfig.polygon.videoCard.title}
+                  </h3>
                   <a
-                    href={item.href}
+                    href={siteConfig.links.youtubePolygonUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#0B3563] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#072445]"
+                    className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-bold text-[#0B3563] hover:underline"
                   >
-                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Unduh Formulir</span>
+                    <Youtube
+                      className="h-4 w-4 text-[#DC2626]"
+                      aria-hidden="true"
+                    />
+                    <span>{siteConfig.polygon.videoCard.openYoutubeLabel}</span>
                   </a>
-                ) : item.templateKey ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => printOfficialTemplate(item.templateKey!)}
-                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#0B3563] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#072445]"
-                    >
-                      <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Cetak PDF</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        downloadOfficialTemplateDoc(item.templateKey!)
-                      }
-                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3.5 text-xs font-semibold text-[#0B3563] transition-colors hover:border-[#0B3563] hover:bg-[#F8FAFC]"
-                    >
-                      <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>.doc</span>
-                    </button>
-                  </>
-                ) : null}
+                </div>
+                <p className="mt-1 text-sm text-[#475569]">
+                  {siteConfig.polygon.videoCard.description}
+                </p>
+
+                <div className="mt-4 aspect-video w-full overflow-hidden rounded-2xl bg-[#0F172A]">
+                  <iframe
+                    src={`https://www.youtube.com/embed/${siteConfig.links.youtubePolygonId}`}
+                    title={siteConfig.polygon.videoCard.title}
+                    loading="lazy"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                    className="h-full w-full border-0"
+                  />
+                </div>
               </div>
-            </div>
-          ))}
+
+              {/* BHUMI + PDF Guide stacked cleanly */}
+              <div className="flex flex-col gap-5 lg:col-span-5">
+                <div className="flex flex-1 flex-col justify-between rounded-3xl bg-white p-5 shadow-card sm:p-6">
+                  <div>
+                    <div className="flex items-start gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#E8F0FA] text-[#0B3563]">
+                        <Compass className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <div>
+                        <h3 className="font-display text-base font-extrabold text-[#0F172A]">
+                          {siteConfig.polygon.bhumiCard.title}
+                        </h3>
+                        <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
+                          {siteConfig.polygon.bhumiCard.description}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <a
+                    href={siteConfig.links.bhumi}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-5 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#0B3563] px-4 text-sm font-bold text-white transition-colors hover:bg-[#07213F]"
+                  >
+                    <span>{siteConfig.polygon.bhumiCard.buttonLabel}</span>
+                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                </div>
+
+                <div className="flex flex-1 flex-col justify-between rounded-3xl bg-white p-5 shadow-card sm:p-6">
+                  <div>
+                    <div className="flex items-start gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#FEF7DC] text-[#9A6700]">
+                        <FileText className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <div>
+                        <h3 className="font-display text-base font-extrabold text-[#0F172A]">
+                          {siteConfig.polygon.pdfGuideCard.title}
+                        </h3>
+                        <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
+                          {siteConfig.polygon.pdfGuideCard.description}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <a
+                    href={siteConfig.links.polygonPdfGuide}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-5 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-4 text-sm font-bold text-[#0B3563] transition-colors hover:border-[#0B3563] hover:bg-[#F8FAFC]"
+                  >
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                    <span>{siteConfig.polygon.pdfGuideCard.buttonLabel}</span>
+                  </a>
+                </div>
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="cek"
+              id="polygon-panel-cek"
+              role="tabpanel"
+              aria-labelledby="polygon-tab-cek"
+              initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-8 overflow-hidden rounded-3xl bg-white shadow-card"
+            >
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".zip,.geojson,.json"
+                aria-label="Pilih file poligon ZIP atau GeoJSON"
+                onChange={(e) => {
+                  const selected = e.target.files?.[0];
+                  if (selected) void processFile(selected);
+                }}
+                className="sr-only"
+              />
+
+              {!result ? (
+                /* Clean Initial Upload Dropzone — Leaflet map stays hidden until file/sample loaded */
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDragging(true);
+                  }}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setIsDragging(false);
+                    const dropped = e.dataTransfer.files?.[0];
+                    if (dropped) void processFile(dropped);
+                  }}
+                  className={`m-3 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-5 py-10 text-center transition-colors sm:m-5 sm:px-10 sm:py-12 ${
+                    isDragging
+                      ? 'border-[#0B3563] bg-[#EDF3FA]'
+                      : 'border-[#CBD5E1] bg-[#F8FAFC]/70'
+                  }`}
+                >
+                  <div className="inline-flex items-center gap-2.5 text-[#0B3563]">
+                    <Upload className="h-6 w-6 shrink-0" aria-hidden="true" />
+                    <h3 className="font-display text-lg font-extrabold text-[#0B3563]">
+                      {isProcessing
+                        ? 'Memeriksa file poligon...'
+                        : siteConfig.polygon.checker.title}
+                    </h3>
+                  </div>
+                  <p className="mt-1.5 max-w-[54ch] text-sm text-[#334155]">
+                    {siteConfig.polygon.checker.dropzonePrompt}.{' '}
+                    {siteConfig.polygon.checker.subtitle}
+                  </p>
+                  <p className="mt-1 text-xs font-medium text-[#475569]">
+                    {siteConfig.polygon.checker.dropzoneHint}
+                  </p>
+
+                  <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
+                    <button
+                      type="button"
+                      disabled={isProcessing}
+                      onClick={() => fileInputRef.current?.click()}
+                      className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#0B3563] px-5 text-sm font-bold text-white transition-colors hover:bg-[#07213F] disabled:opacity-60"
+                    >
+                      <Upload className="h-4 w-4" aria-hidden="true" />
+                      <span>Pilih File .ZIP / .GeoJSON</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={loadSamplePolygon}
+                      className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-5 text-sm font-bold text-[#0B3563] transition-colors hover:border-[#0B3563] hover:bg-[#F8FAFC]"
+                    >
+                      <Layers className="h-4 w-4" aria-hidden="true" />
+                      <span>{siteConfig.polygon.checker.sampleButtonLabel}</span>
+                    </button>
+                  </div>
+
+                  {errorMsg && (
+                    <p
+                      role="alert"
+                      className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#FEF2F2] px-4 py-2 text-sm font-semibold text-[#991B1B]"
+                    >
+                      <XCircle
+                        className="h-4 w-4 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>{errorMsg}</span>
+                    </p>
+                  )}
+                </div>
+              ) : (
+                /* Revealed Validation Report + Interactive Leaflet Map */
+                <div className="grid grid-cols-1 divide-y divide-[#E2E8F0] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+                  <div className="flex flex-col justify-between bg-[#F8FAFC] p-5 sm:p-6 lg:col-span-5">
+                    <div className="space-y-4">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="truncate font-display text-sm font-extrabold text-[#0F172A]">
+                            {result.fileName}
+                          </p>
+                          <p className="mt-0.5 text-xs text-[#475569]">
+                            {result.fileType === 'zip'
+                              ? 'Shapefile (.zip)'
+                              : 'GeoJSON'}{' '}
+                            · {result.featureCount} fitur poligon
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={resetChecker}
+                          className="inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-xl border border-[#CBD5E1] bg-white px-3 text-xs font-bold text-[#334155] hover:bg-[#F1F5F9]"
+                        >
+                          <RotateCcw
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
+                          <span>
+                            {siteConfig.polygon.checker.resetButtonLabel}
+                          </span>
+                        </button>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3.5 text-sm">
+                        <span className="text-[#475569]">
+                          Ukuran (Maks. 2 MB)
+                        </span>
+                        <span
+                          className={`tabular-nums inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                            result.sizeOk
+                              ? 'bg-[#DCFCE7] text-[#166534]'
+                              : 'bg-[#FEE2E2] text-[#991B1B]'
+                          }`}
+                        >
+                          {result.sizeOk ? (
+                            <CheckCircle2
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <XCircle
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            />
+                          )}
+                          {formatFileSize(result.fileSizeBytes)}
+                        </span>
+                      </div>
+
+                      {result.components && (
+                        <div className="border-t border-[#E2E8F0] pt-3.5">
+                          <p className="text-xs font-bold text-[#334155]">
+                            Kelengkapan 5 Komponen SHP:
+                          </p>
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {result.components.map((comp) => (
+                              <span
+                                key={comp.ext}
+                                className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-xs font-semibold ${
+                                  comp.found
+                                    ? 'bg-[#DCFCE7] text-[#166534]'
+                                    : 'bg-[#FEE2E2] text-[#991B1B]'
+                                }`}
+                              >
+                                {comp.found ? (
+                                  <CheckCircle2
+                                    className="h-3 w-3"
+                                    aria-hidden="true"
+                                  />
+                                ) : (
+                                  <XCircle
+                                    className="h-3 w-3"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                                {comp.ext}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="grid grid-cols-2 gap-3 border-t border-[#E2E8F0] pt-3.5">
+                        <div>
+                          <span className="block text-xs text-[#475569]">
+                            Estimasi Luas (m²)
+                          </span>
+                          <span className="tabular-nums font-display text-lg font-extrabold text-[#0B3563]">
+                            {result.areaSqm > 0
+                              ? `${NUM_M2.format(result.areaSqm)} m²`
+                              : '—'}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="block text-xs text-[#475569]">
+                            Estimasi Luas (Ha)
+                          </span>
+                          <span className="tabular-nums font-display text-lg font-extrabold text-[#0B3563]">
+                            {result.areaSqm > 0
+                              ? `${NUM_HA.format(result.areaHa)} Ha`
+                              : '—'}
+                          </span>
+                        </div>
+                      </div>
+
+                      {result.warning && (
+                        <p className="flex items-start gap-2 border-t border-[#E2E8F0] pt-3.5 text-xs leading-relaxed text-[#334155]">
+                          <AlertCircle
+                            className="mt-0.5 h-4 w-4 shrink-0 text-[#0B3563]"
+                            aria-hidden="true"
+                          />
+                          <span>{result.warning}</span>
+                        </p>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-4 text-xs font-bold text-[#0B3563] hover:border-[#0B3563]"
+                    >
+                      <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Unggah File Lain</span>
+                    </button>
+                  </div>
+
+                  <div className="flex flex-col p-5 sm:p-6 lg:col-span-7">
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-semibold text-[#475569]">
+                        Peta Kota Banjarmasin (
+                        <span className="tabular-nums font-mono">
+                          {siteConfig.institution.coordinates.label}
+                        </span>
+                        )
+                      </p>
+                      <div
+                        role="group"
+                        aria-label="Pilih tampilan peta"
+                        className="inline-flex rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-0.5"
+                      >
+                        <button
+                          type="button"
+                          aria-pressed={basemap === 'road'}
+                          onClick={() => setBasemap('road')}
+                          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 text-xs font-bold transition-colors ${
+                            basemap === 'road'
+                              ? 'bg-[#0B3563] text-white'
+                              : 'text-[#475569] hover:text-[#0B3563]'
+                          }`}
+                        >
+                          <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Peta Jalan</span>
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={basemap === 'satellite'}
+                          onClick={() => setBasemap('satellite')}
+                          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 text-xs font-bold transition-colors ${
+                            basemap === 'satellite'
+                              ? 'bg-[#0B3563] text-white'
+                              : 'text-[#475569] hover:text-[#0B3563]'
+                          }`}
+                        >
+                          <Satellite
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
+                          <span>Satelit</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div
+                      ref={mapContainerRef}
+                      aria-label="Peta interaktif pratinjau poligon Kota Banjarmasin"
+                      className="h-[340px] w-full overflow-hidden rounded-2xl bg-[#E2E8F0] sm:h-[380px]"
+                    />
+                  </div>
+                </div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Pusat Unduhan Formulir Resmi (2 Items: Surat Permohonan PTP + Direct .docx Perubahan Poligon) */}
+        <div className="mt-10">
+          <h3 className="font-display text-lg font-extrabold text-[#0B3563]">
+            {siteConfig.polygon.downloadsHeading}
+          </h3>
+          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+            {siteConfig.polygon.downloads.map((item) => {
+              const isLocalDocx = item.mode === 'local-file';
+              return (
+                <div
+                  key={item.id}
+                  className="flex flex-col justify-between gap-4 rounded-3xl bg-white p-5 shadow-card sm:p-6"
+                >
+                  <div className="flex items-start gap-3.5">
+                    <span
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
+                        isLocalDocx
+                          ? 'bg-[#E6F6F0] text-[#047857]'
+                          : 'bg-[#E8F0FA] text-[#0B3563]'
+                      }`}
+                    >
+                      {isLocalDocx ? (
+                        <FileDown className="h-5 w-5" aria-hidden="true" />
+                      ) : (
+                        <FileText className="h-5 w-5" aria-hidden="true" />
+                      )}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h4 className="font-display text-base font-extrabold text-[#0F172A]">
+                          {item.title}
+                        </h4>
+                        <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-xs font-bold text-[#334155]">
+                          {item.formatBadge}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs font-semibold text-[#475569]">
+                        {item.reference}
+                      </p>
+                      <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
+                        {item.plainSummary}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="border-t border-[#EDF2F7] pt-4">
+                    {isLocalDocx ? (
+                      <a
+                        href={item.href}
+                        download={item.downloadName}
+                        className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#0B3563] px-4 text-sm font-bold text-white transition-colors hover:bg-[#07213F] sm:w-auto"
+                      >
+                        <Download className="h-4 w-4" aria-hidden="true" />
+                        <span>{item.buttonLabel}</span>
+                      </a>
+                    ) : (
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#0B3563] px-4 text-sm font-bold text-white transition-colors hover:bg-[#07213F] sm:w-auto"
+                      >
+                        <Download className="h-4 w-4" aria-hidden="true" />
+                        <span>{item.buttonLabel}</span>
+                        <ExternalLink
+                          className="h-3.5 w-3.5 opacity-85"
+                          aria-hidden="true"
+                        />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>
