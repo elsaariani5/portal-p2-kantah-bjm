@@ -1,22 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-sans: "Source Sans 3", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Official ATR/BPN Civic-Tech Rhythm Palette */
+  /* Solid Matte GovTech & Super-App ATR/BPN Palette */
   --color-navy: #0B3563;
-  --color-navy-deep: #07213F;
-  --color-navy-midnight: #061B33;
-  --color-navy-slate: #102A43;
-  --color-navy-elevated: #173756;
+  --color-navy-deep: #08274B;
+  --color-navy-midnight: #071A30;
   --color-gold: #F5B800;
   --color-gold-hover: #E0A800;
-  --color-gold-soft: #FEF7DC;
-  --color-mist: #EDF2F7;
-  --color-ivory: #FAF8F3;
-  --color-slate-band: #F1F5F9;
+  --color-ivory: #F8F7F4;
+  --color-slate-cool: #EEF2F6;
+  --color-river-teal: #0F766E;
 }
 
 @layer base {
@@ -24,11 +21,11 @@
     font-family: var(--font-sans);
     font-size: 16px;
     scroll-behavior: smooth;
-    scroll-padding-top: 5.5rem;
-    background-color: #EDF2F7;
+    scroll-padding-top: 5.75rem;
+    background-color: #F8F7F4;
     color: #0F172A;
     caret-color: #0B3563;
-    scrollbar-color: #94A3B8 #EDF2F7;
+    scrollbar-color: #94A3B8 #EEF2F6;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -39,7 +36,7 @@
 
   body {
     overflow-x: clip;
-    background-color: #EDF2F7;
+    background-color: #F8F7F4;
     color: #0F172A;
     line-height: 1.6;
   }
@@ -56,7 +53,7 @@
 
   ::selection {
     background-color: #F5B800;
-    color: #061B33;
+    color: #071A30;
   }
 
   :focus-visible {
@@ -73,38 +70,38 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Layered civic elevation shadows (offset + soft blur, never flat hairline boxes) */
-.shadow-card {
+/* Crisp natural elevation shadows (studio matte surfaces) */
+.shadow-nav {
   box-shadow:
-    0 1px 2px rgba(7, 33, 63, 0.05),
-    0 10px 26px -10px rgba(7, 33, 63, 0.11);
+    0 1px 2px rgba(7, 26, 48, 0.06),
+    0 10px 28px -8px rgba(7, 26, 48, 0.16);
 }
 
-.shadow-card-hover {
+.shadow-sheet {
   box-shadow:
-    0 2px 6px rgba(7, 33, 63, 0.06),
-    0 18px 38px -14px rgba(7, 33, 63, 0.18);
+    0 1px 2px rgba(7, 26, 48, 0.04),
+    0 12px 30px -12px rgba(7, 26, 48, 0.1);
 }
 
-.shadow-spotlight {
+.shadow-hero {
   box-shadow:
-    0 4px 12px rgba(6, 27, 51, 0.2),
-    0 22px 46px -14px rgba(6, 27, 51, 0.36);
+    0 4px 14px rgba(7, 26, 48, 0.14),
+    0 24px 48px -18px rgba(7, 26, 48, 0.28);
 }
 
 .shadow-dock {
   box-shadow:
-    0 4px 12px rgba(6, 27, 51, 0.14),
-    0 16px 36px -6px rgba(6, 27, 51, 0.3);
+    0 2px 8px rgba(7, 26, 48, 0.1),
+    0 14px 32px -6px rgba(7, 26, 48, 0.24);
 }
 
-/* Ultra-subtle cartographic coordinate grid for Polygon & Download band */
-.bg-cartographic-grid {
-  background-color: #F1F5F9;
-  background-image:
-    linear-gradient(to right, rgba(11, 53, 99, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(11, 53, 99, 0.055) 1px, transparent 1px);
-  background-size: 40px 40px;
+/* Hide native scrollbar cleanly on mobile swipe rails */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Native <dialog> modal scroll containment & backdrop (Modern Web Guidance) */
@@ -113,13 +110,12 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background: rgba(6, 27, 51, 0.58);
-  backdrop-filter: blur(4px);
+  background: rgba(7, 26, 48, 0.62);
   overflow: hidden;
   overscroll-behavior: contain;
 }
 
-/* Native <details> summary marker cleanup for custom directional cue */
+/* Native <details> summary marker cleanup */
 details > summary {
   list-style: none;
 }
@@ -127,7 +123,7 @@ details > summary::-webkit-details-marker {
   display: none;
 }
 
-/* Ensure Leaflet map layers never overlap sticky header or floating mobile dock */
+/* Keep Leaflet map controls beneath sticky header and mobile bottom dock */
 .leaflet-pane {
   z-index: 10 !important;
 }
@@ -137,10 +133,10 @@ details > summary::-webkit-details-marker {
 }
 .leaflet-control-attribution {
   font-size: 12px !important;
-  background: rgba(255, 255, 255, 0.92) !important;
+  background: rgba(255, 255, 255, 0.94) !important;
 }
 
-/* Dedicated ink-saving white print layout for Wizard Checklist PDF */
+/* Dedicated ink-saving black-and-white print layout for Wizard Checklist PDF */
 @media print {
   @page {
     size: A4;
@@ -160,6 +156,7 @@ details > summary::-webkit-details-marker {
   .print-only-root {
     display: block !important;
     background: #ffffff !important;
+    color: #0F172A !important;
     box-shadow: none !important;
     border: none !important;
     padding: 0 !important;

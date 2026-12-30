@@ -9,10 +9,10 @@ import { ContactFooterSection } from './components/ContactFooterSection';
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-[#EDF2F7] text-[#0F172A]">
+    <div className="min-h-screen bg-[#F8F7F4] text-[#0F172A]">
       <a
         href="#konten-utama"
-        className="no-print fixed left-4 top-4 z-50 -translate-y-24 rounded-xl bg-[#F5B800] px-4 py-2.5 text-sm font-bold text-[#061B33] shadow-lg transition-transform duration-150 focus:translate-y-0"
+        className="no-print fixed left-4 top-4 z-50 -translate-y-24 rounded-full bg-[#F5B800] px-5 py-2.5 text-sm font-bold text-[#071A30] shadow-lg transition-transform duration-150 focus:translate-y-0"
       >
         Langsung ke konten utama
       </a>

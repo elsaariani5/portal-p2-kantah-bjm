@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
+  ArrowLeft,
   Check,
   CheckCircle2,
-  FileCheck2,
+  ChevronRight,
   Info,
   Printer,
   RotateCcw,
@@ -14,26 +16,96 @@ import {
   type WizardRegionId,
 } from '../data/siteConfig';
 
+type WizardScreen = 'category' | 'region' | 'certificate' | 'result';
+
+/**
+ * Guided 1-Step-Per-Screen Quiz / Card Stepper:
+ * Inspired by 21st.dev #23576 ("Wizard Steps" by @ddoemonn) & #52836 ("Step Wizard" by @goosen-x).
+ * Displays one clear plain-language question at a time with directional motion and a live progress bar,
+ * concluding with an interactive checklist and ink-saving black-and-white PDF print layout.
+ */
 export function RequirementsWizard() {
+  const [screen, setScreen] = useState<WizardScreen>('category');
+  const [direction, setDirection] = useState<1 | -1>(1);
   const [category, setCategory] = useState<WizardCategoryId | null>(null);
   const [region, setRegion] = useState<WizardRegionId>('perkotaan');
   const [lanjutSertipikat, setLanjutSertipikat] = useState<boolean>(false);
   const [checkedIds, setCheckedIds] = useState<Record<string, boolean>>({});
+  const reduceMotion = useReducedMotion() ?? false;
+
+  const isBerusaha = category === 'berusaha';
+  const totalQuestionSteps = isBerusaha ? 3 : category ? 2 : 3;
+
+  const currentStepNumber =
+    screen === 'category'
+      ? 1
+      : screen === 'region'
+        ? 2
+        : screen === 'certificate'
+          ? isBerusaha
+            ? 3
+            : 2
+          : totalQuestionSteps;
+
+  const progressPercent =
+    screen === 'result'
+      ? 100
+      : Math.round(((currentStepNumber - 0.5) / totalQuestionSteps) * 100);
 
   const outcome = useMemo(
     () =>
-      category
+      screen === 'result' && category
         ? resolveWizardOutcome(category, region, lanjutSertipikat)
         : null,
-    [category, region, lanjutSertipikat],
+    [screen, category, region, lanjutSertipikat],
   );
 
   const totalDocs = outcome?.documents.length ?? 0;
   const completedCount = outcome
     ? outcome.documents.filter((doc) => checkedIds[doc.id]).length
     : 0;
-  const progressPct =
-    totalDocs > 0 ? Math.round((completedCount / totalDocs) * 100) : 0;
+
+  const handleSelectCategory = (selectedId: WizardCategoryId) => {
+    setCategory(selectedId);
+    setDirection(1);
+    if (selectedId === 'berusaha') {
+      setScreen('region');
+    } else {
+      setScreen('certificate');
+    }
+  };
+
+  const handleSelectRegion = (selectedRegion: WizardRegionId) => {
+    setRegion(selectedRegion);
+    setDirection(1);
+    setScreen('certificate');
+  };
+
+  const handleSelectCertificate = (lanjut: boolean) => {
+    setLanjutSertipikat(lanjut);
+    setDirection(1);
+    setScreen('result');
+  };
+
+  const handleBack = () => {
+    setDirection(-1);
+    if (screen === 'result') {
+      setScreen('certificate');
+    } else if (screen === 'certificate') {
+      setScreen(isBerusaha ? 'region' : 'category');
+    } else if (screen === 'region') {
+      setScreen('category');
+    }
+  };
+
+  const handleRestart = () => {
+    setDirection(-1);
+    setCategory(null);
+    setRegion('perkotaan');
+    setLanjutSertipikat(false);
+    setCheckedIds({});
+    setScreen('category');
+  };
 
   const toggleDoc = (id: string) => {
     setCheckedIds((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -47,216 +119,287 @@ export function RequirementsWizard() {
   return (
     <section
       id="cek-syarat"
-      className="bg-[#FAF8F3] py-16 sm:py-24 print:bg-white print:py-0"
+      className="bg-[#F8F7F4] py-16 sm:py-24 print:bg-white print:py-0"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="no-print max-w-xl">
+      <div className="mx-auto max-w-4xl px-4 sm:px-6">
+        <div className="no-print text-center">
           <h2 className="font-display text-2xl font-extrabold text-[#0B3563] sm:text-3xl">
             {siteConfig.wizard.heading}
           </h2>
-          <p className="mt-2 max-w-[60ch] text-[15px] text-[#475569] sm:text-base">
+          <p className="mx-auto mt-2 max-w-[58ch] text-[15px] text-[#475569] sm:text-base">
             {siteConfig.wizard.description}
           </p>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
-          {/* Left: Tactile Numbered Progressive Questions */}
-          <div className="no-print rounded-3xl border border-[#EAE3D5] bg-white p-5 shadow-card sm:p-6 lg:col-span-5 lg:self-start">
-            <fieldset>
-              <legend className="flex items-center gap-2.5 font-display text-sm font-extrabold text-[#0B3563]">
-                <span className="tabular-nums flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0B3563] text-xs font-extrabold text-[#F5B800]">
-                  1
+        {/* Focused 1-Step-Per-Screen Card Container */}
+        <div className="print-only-root mt-8 overflow-hidden rounded-3xl border border-[#DCE3EC] bg-white shadow-sheet">
+          {/* Top Progress Header */}
+          <div className="no-print border-b border-[#E2E8F0] bg-white px-5 py-4 sm:px-8 sm:py-5">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                {screen !== 'category' && (
+                  <button
+                    type="button"
+                    onClick={handleBack}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#CBD5E1] bg-[#F8F7F4] px-3.5 text-xs font-bold text-[#0B3563] transition-colors hover:border-[#0B3563] hover:bg-white"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Kembali</span>
+                  </button>
+                )}
+                <span className="tabular-nums text-xs font-extrabold text-[#0B3563] sm:text-sm">
+                  {screen === 'result'
+                    ? 'Hasil Analisis & Checklist Berkas'
+                    : `Langkah ${currentStepNumber} dari ${totalQuestionSteps}`}
                 </span>
-                <span>Apa jenis kegiatan Anda?</span>
-              </legend>
-              <div className="mt-3.5 flex flex-col gap-2">
-                {siteConfig.wizard.categories.map((item) => {
-                  const active = category === item.id;
-                  return (
+              </div>
+
+              {screen !== 'category' && (
+                <button
+                  type="button"
+                  onClick={handleRestart}
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 text-xs font-bold text-[#475569] transition-colors hover:bg-[#EEF2F6] hover:text-[#0B3563]"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Ulangi</span>
+                </button>
+              )}
+            </div>
+
+            {/* Progress Track */}
+            <div
+              role="progressbar"
+              aria-label="Progres pengecekan syarat layanan"
+              aria-valuenow={progressPercent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              className="mt-3.5 h-2 w-full overflow-hidden rounded-full bg-[#EEF2F6]"
+            >
+              <motion.div
+                className="h-full rounded-full bg-[#0B3563]"
+                initial={false}
+                animate={{ width: `${progressPercent}%` }}
+                transition={
+                  reduceMotion
+                    ? { duration: 0 }
+                    : { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
+                }
+              />
+            </div>
+          </div>
+
+          {/* Animated Step Body */}
+          <AnimatePresence mode="wait" custom={direction}>
+            {screen === 'category' && (
+              <motion.div
+                key="screen-category"
+                custom={direction}
+                initial={
+                  reduceMotion
+                    ? false
+                    : { opacity: 0, x: direction * 22 }
+                }
+                animate={{ opacity: 1, x: 0 }}
+                exit={
+                  reduceMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, x: direction * -22 }
+                }
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="no-print p-5 sm:p-8"
+              >
+                <h3 className="font-display text-lg font-extrabold text-[#0F172A] sm:text-xl">
+                  Apa jenis kegiatan yang sedang Anda urus?
+                </h3>
+                <p className="mt-1 text-sm text-[#475569]">
+                  Pilih salah satu kategori yang paling sesuai dengan kebutuhan
+                  Anda.
+                </p>
+
+                <div className="mt-5 flex flex-col gap-2.5">
+                  {siteConfig.wizard.categories.map((item, idx) => (
                     <button
                       key={item.id}
                       type="button"
-                      aria-pressed={active}
-                      onClick={() => setCategory(item.id)}
-                      className={`flex min-h-[52px] w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition-all duration-150 ${
-                        active
-                          ? 'border-[#0B3563] bg-[#0B3563] text-white shadow-sm'
-                          : 'border-[#E2E8F0] bg-[#FAF8F3]/60 text-[#0F172A] hover:border-[#0B3563]/45 hover:bg-white'
-                      }`}
+                      onClick={() => handleSelectCategory(item.id)}
+                      className="group flex min-h-[64px] w-full items-center justify-between gap-4 rounded-2xl border border-[#DCE3EC] bg-[#F8F7F4] px-4 py-3.5 text-left transition-colors duration-150 hover:border-[#0B3563] hover:bg-white sm:px-5"
                     >
-                      <span className="min-w-0">
-                        <span className="block text-sm font-bold leading-snug">
-                          {item.label}
+                      <div className="flex min-w-0 items-start gap-3.5">
+                        <span className="tabular-nums mt-0.5 font-display text-sm font-extrabold text-[#475569] group-hover:text-[#0B3563]">
+                          0{idx + 1}
                         </span>
-                        <span
-                          className={`mt-0.5 block text-xs ${
-                            active ? 'text-[#D4E5F7]' : 'text-[#475569]'
-                          }`}
-                        >
-                          {item.hint}
-                        </span>
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                          active
-                            ? 'border-[#F5B800] bg-[#F5B800] text-[#061B33]'
-                            : 'border-[#CBD5E1] bg-white text-transparent'
-                        }`}
-                      >
-                        <Check className="h-3 w-3" strokeWidth={3} />
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </fieldset>
-
-            {category === 'berusaha' && (
-              <fieldset className="mt-5 border-t border-[#EFECE4] pt-5">
-                <legend className="flex items-center gap-2.5 font-display text-sm font-extrabold text-[#0B3563]">
-                  <span className="tabular-nums flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0B3563] text-xs font-extrabold text-[#F5B800]">
-                    2
-                  </span>
-                  <span>Di mana lokasi / skala usaha Anda?</span>
-                </legend>
-                <div className="mt-3 flex flex-col gap-2">
-                  {siteConfig.wizard.regions.map((item) => {
-                    const active = region === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => setRegion(item.id)}
-                        className={`flex min-h-[50px] w-full items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 text-left transition-all duration-150 ${
-                          active
-                            ? 'border-[#0B3563] bg-[#0B3563] text-white shadow-sm'
-                            : 'border-[#E2E8F0] bg-[#FAF8F3]/60 text-[#0F172A] hover:border-[#0B3563]/45 hover:bg-white'
-                        }`}
-                      >
-                        <span className="min-w-0">
-                          <span className="block text-sm font-bold leading-snug">
+                        <div className="min-w-0">
+                          <span className="block font-display text-sm font-extrabold text-[#0F172A] group-hover:text-[#0B3563] sm:text-[15px]">
                             {item.label}
                           </span>
-                          <span
-                            className={`mt-0.5 block text-xs ${
-                              active ? 'text-[#D4E5F7]' : 'text-[#475569]'
-                            }`}
-                          >
+                          <span className="mt-0.5 block text-xs leading-relaxed text-[#475569]">
                             {item.hint}
                           </span>
-                        </span>
-                        <span
-                          aria-hidden="true"
-                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                            active
-                              ? 'border-[#F5B800] bg-[#F5B800] text-[#061B33]'
-                              : 'border-[#CBD5E1] bg-white text-transparent'
-                          }`}
-                        >
-                          <Check className="h-3 w-3" strokeWidth={3} />
-                        </span>
-                      </button>
-                    );
-                  })}
+                        </div>
+                      </div>
+                      <ChevronRight
+                        className="h-4.5 w-4.5 shrink-0 text-[#94A3B8] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[#0B3563]"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  ))}
                 </div>
-              </fieldset>
+              </motion.div>
             )}
 
-            {category !== null && (
-              <fieldset className="mt-5 border-t border-[#EFECE4] pt-5">
-                <legend className="flex items-center gap-2.5 font-display text-sm font-extrabold text-[#0B3563]">
-                  <span className="tabular-nums flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0B3563] text-xs font-extrabold text-[#F5B800]">
-                    {category === 'berusaha' ? '3' : '2'}
-                  </span>
-                  <span>Lanjut mengurus sertipikat / hak tanah di Kantah?</span>
-                </legend>
-                <div className="mt-3 grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    aria-pressed={!lanjutSertipikat}
-                    onClick={() => setLanjutSertipikat(false)}
-                    className={`min-h-[46px] rounded-xl border px-3 text-sm font-bold transition-colors ${
-                      !lanjutSertipikat
-                        ? 'border-[#0B3563] bg-[#0B3563] text-white'
-                        : 'border-[#E2E8F0] bg-[#FAF8F3]/60 text-[#334155] hover:bg-white'
-                    }`}
-                  >
-                    Tidak
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={lanjutSertipikat}
-                    onClick={() => setLanjutSertipikat(true)}
-                    className={`min-h-[46px] rounded-xl border px-3 text-sm font-bold transition-colors ${
-                      lanjutSertipikat
-                        ? 'border-[#0B3563] bg-[#0B3563] text-white'
-                        : 'border-[#E2E8F0] bg-[#FAF8F3]/60 text-[#334155] hover:bg-white'
-                    }`}
-                  >
-                    Ya, Lanjut
-                  </button>
+            {screen === 'region' && (
+              <motion.div
+                key="screen-region"
+                custom={direction}
+                initial={
+                  reduceMotion
+                    ? false
+                    : { opacity: 0, x: direction * 22 }
+                }
+                animate={{ opacity: 1, x: 0 }}
+                exit={
+                  reduceMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, x: direction * -22 }
+                }
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="no-print p-5 sm:p-8"
+              >
+                <p className="text-xs font-bold text-[#0F766E]">
+                  Dipilih: {selectedCategoryLabel}
+                </p>
+                <h3 className="mt-1 font-display text-lg font-extrabold text-[#0F172A] sm:text-xl">
+                  Di mana lokasi atau skala usaha Anda?
+                </h3>
+                <p className="mt-1 text-sm text-[#475569]">
+                  Ketentuan PTP di Kota Banjarmasin berbeda antara Kawasan
+                  Perkotaan, KPE Mantuil, dan pelaku UMK.
+                </p>
+
+                <div className="mt-5 flex flex-col gap-3">
+                  {siteConfig.wizard.regions.map((item, idx) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleSelectRegion(item.id)}
+                      className="group flex min-h-[68px] w-full items-center justify-between gap-4 rounded-2xl border border-[#DCE3EC] bg-[#F8F7F4] px-4 py-4 text-left transition-colors duration-150 hover:border-[#0B3563] hover:bg-white sm:px-5"
+                    >
+                      <div className="flex min-w-0 items-start gap-3.5">
+                        <span className="tabular-nums mt-0.5 font-display text-sm font-extrabold text-[#475569] group-hover:text-[#0B3563]">
+                          0{idx + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <span className="block font-display text-sm font-extrabold text-[#0F172A] group-hover:text-[#0B3563] sm:text-[15px]">
+                            {item.label}
+                          </span>
+                          <span className="mt-0.5 block text-xs leading-relaxed text-[#475569]">
+                            {item.hint}
+                          </span>
+                        </div>
+                      </div>
+                      <ChevronRight
+                        className="h-4.5 w-4.5 shrink-0 text-[#94A3B8] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[#0B3563]"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  ))}
                 </div>
-              </fieldset>
+              </motion.div>
             )}
-          </div>
 
-          {/* Right: Empty State OR Interactive Printable Checklist Sheet */}
-          <div className="print-only-root overflow-hidden rounded-3xl border border-[#EAE3D5] bg-white shadow-card lg:col-span-7">
-            {!outcome ? (
-              <div className="no-print flex h-full min-h-[340px] flex-col items-center justify-center p-7 text-center sm:p-10">
-                <div className="inline-flex items-center gap-2.5 text-[#0B3563]">
-                  <FileCheck2 className="h-6 w-6 shrink-0" aria-hidden="true" />
-                  <h3 className="font-display text-lg font-extrabold text-[#0B3563]">
-                    {siteConfig.wizard.emptyTitle}
-                  </h3>
-                </div>
-                <p className="mt-2 max-w-[46ch] text-sm text-[#475569]">
-                  {siteConfig.wizard.emptyDescription}
+            {screen === 'certificate' && (
+              <motion.div
+                key="screen-certificate"
+                custom={direction}
+                initial={
+                  reduceMotion
+                    ? false
+                    : { opacity: 0, x: direction * 22 }
+                }
+                animate={{ opacity: 1, x: 0 }}
+                exit={
+                  reduceMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, x: direction * -22 }
+                }
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="no-print p-5 sm:p-8"
+              >
+                <p className="text-xs font-bold text-[#0F766E]">
+                  Dipilih: {selectedCategoryLabel}
+                  {isBerusaha ? ` · ${selectedRegionLabel}` : ''}
+                </p>
+                <h3 className="mt-1 font-display text-lg font-extrabold text-[#0F172A] sm:text-xl">
+                  Apakah Anda juga lanjut mengurus sertipikat atau hak tanah di
+                  Kantah?
+                </h3>
+                <p className="mt-1 text-sm text-[#475569]">
+                  Pertanyaan ini menentukan apakah Anda tetap memerlukan PTP.05
+                  saat pendaftaran hak atas tanah.
                 </p>
 
-                <p className="mt-6 text-xs font-bold text-[#64748B]">
-                  Atau coba pintasan cepat:
-                </p>
-                <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2">
+                <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <button
                     type="button"
-                    onClick={() => {
-                      setCategory('berusaha');
-                      setRegion('perkotaan');
-                      setLanjutSertipikat(false);
-                    }}
-                    className="min-h-[44px] rounded-xl border border-[#CBD5E1] bg-[#FAF8F3] px-4 text-xs font-bold text-[#0B3563] transition-colors hover:border-[#0B3563] hover:bg-white"
+                    onClick={() => handleSelectCertificate(false)}
+                    className="group flex min-h-[96px] flex-col justify-between rounded-2xl border border-[#DCE3EC] bg-[#F8F7F4] p-5 text-left transition-colors duration-150 hover:border-[#0B3563] hover:bg-white"
                   >
-                    Usaha di Perkotaan
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-display text-base font-extrabold text-[#0F172A] group-hover:text-[#0B3563]">
+                        Tidak
+                      </span>
+                      <ChevronRight
+                        className="h-4.5 w-4.5 text-[#94A3B8] group-hover:text-[#0B3563]"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <span className="mt-2 text-xs leading-relaxed text-[#475569]">
+                      Hanya untuk pengajuan kesesuaian kegiatan / izin usaha
+                      atau bangunan saat ini.
+                    </span>
                   </button>
+
                   <button
                     type="button"
-                    onClick={() => {
-                      setCategory('berusaha');
-                      setRegion('mantuil');
-                      setLanjutSertipikat(false);
-                    }}
-                    className="min-h-[44px] rounded-xl border border-[#CBD5E1] bg-[#FAF8F3] px-4 text-xs font-bold text-[#0B3563] transition-colors hover:border-[#0B3563] hover:bg-white"
+                    onClick={() => handleSelectCertificate(true)}
+                    className="group flex min-h-[96px] flex-col justify-between rounded-2xl border border-[#DCE3EC] bg-[#F8F7F4] p-5 text-left transition-colors duration-150 hover:border-[#0B3563] hover:bg-white"
                   >
-                    Usaha di KPE Mantuil
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCategory('nonberusaha');
-                      setLanjutSertipikat(false);
-                    }}
-                    className="min-h-[44px] rounded-xl border border-[#CBD5E1] bg-[#FAF8F3] px-4 text-xs font-bold text-[#0B3563] transition-colors hover:border-[#0B3563] hover:bg-white"
-                  >
-                    Bangunan Non-Usaha
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-display text-base font-extrabold text-[#0F172A] group-hover:text-[#0B3563]">
+                        Ya, Lanjut Urus Hak
+                      </span>
+                      <ChevronRight
+                        className="h-4.5 w-4.5 text-[#94A3B8] group-hover:text-[#0B3563]"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <span className="mt-2 text-xs leading-relaxed text-[#475569]">
+                      Akan dilanjutkan ke pendaftaran tanah, pemberian hak, atau
+                      pengurusan sertipikat di Kantah.
+                    </span>
                   </button>
                 </div>
-              </div>
-            ) : (
-              <>
-                {/* Print-only Official Letterhead with ATR/BPN Logo */}
+              </motion.div>
+            )}
+
+            {screen === 'result' && outcome && (
+              <motion.div
+                key="screen-result"
+                custom={direction}
+                initial={
+                  reduceMotion
+                    ? false
+                    : { opacity: 0, x: direction * 22 }
+                }
+                animate={{ opacity: 1, x: 0 }}
+                exit={
+                  reduceMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, x: direction * -22 }
+                }
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {/* Print-Only Official Letterhead with Logo ATR/BPN */}
                 <div className="hidden items-center gap-4 border-b-2 border-[#0B3563] px-5 py-4 print:flex">
                   <img
                     src={siteConfig.assets.logoAtrBpn}
@@ -279,70 +422,62 @@ export function RequirementsWizard() {
                     </p>
                     <p className="mt-1.5 text-xs text-[#475569]">
                       Pilihan: <strong>{selectedCategoryLabel}</strong>
-                      {category === 'berusaha'
-                        ? ` · ${selectedRegionLabel}`
-                        : ''}{' '}
-                      · Lanjut Sertipikat/Hak:{' '}
+                      {isBerusaha ? ` · ${selectedRegionLabel}` : ''} · Lanjut
+                      Sertipikat/Hak:{' '}
                       <strong>{lanjutSertipikat ? 'Ya' : 'Tidak'}</strong>
                     </p>
                   </div>
                 </div>
 
-                {/* Result Header Band */}
+                {/* Solid Outcome Summary Band */}
                 <div
-                  className={`border-b p-5 sm:p-6 print:border-[#E2E8F0] print:bg-white ${
+                  className={`border-b p-5 sm:p-8 print:border-[#CBD5E1] print:bg-white ${
                     outcome.needPtp
-                      ? 'border-[#DCE5F0] bg-[#EFF5FC]'
+                      ? 'border-[#DCE3EC] bg-[#EEF2F6]'
                       : 'border-[#BBF7D0] bg-[#F0FDF4]'
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold ${
+                      className={`inline-flex rounded-full px-3.5 py-1 text-xs font-extrabold ${
                         outcome.needPtp
                           ? 'bg-[#0B3563] text-white'
-                          : 'bg-[#15803D] text-white'
+                          : 'bg-[#0F766E] text-white'
                       }`}
                     >
-                      <span
-                        aria-hidden="true"
-                        className={`h-1.5 w-1.5 rounded-full ${
-                          outcome.needPtp ? 'bg-[#F5B800]' : 'bg-[#BBF7D0]'
-                        }`}
-                      />
                       {outcome.badgeText}
                     </span>
-                    <span className="rounded-full bg-white/85 px-2.5 py-0.5 text-xs font-bold text-[#0B3563]">
+                    <span className="rounded-full bg-white px-3 py-1 text-xs font-extrabold text-[#0B3563]">
                       {outcome.ptpCode}
                     </span>
                   </div>
 
-                  <h3 className="mt-3 font-display text-lg font-extrabold text-[#0F172A]">
+                  <h3 className="mt-3.5 font-display text-lg font-extrabold text-[#0F172A] sm:text-xl">
                     {outcome.headline}
                   </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#334155]">
+                  <p className="mt-2 text-sm leading-relaxed text-[#334155]">
                     {outcome.explanation}
                   </p>
-                  <p className="mt-2.5 text-xs font-bold text-[#0B3563]">
+                  <p className="mt-3 text-xs font-extrabold text-[#0B3563]">
                     Jalur layanan: {outcome.channelNote}
                   </p>
                 </div>
 
                 {/* Digital-only reminder for PTP.01 */}
                 {outcome.noPhysicalFileNote && (
-                  <div className="flex items-start gap-2.5 border-b border-[#E2E8F0] bg-[#FFFBEB] px-5 py-3.5 text-sm text-[#78350F] sm:px-6 print:bg-white print:text-[#0F172A]">
+                  <div className="flex items-start gap-2.5 border-b border-[#E2E8F0] bg-[#FFFBEB] px-5 py-3.5 text-sm text-[#78350F] sm:px-8 print:bg-white print:text-[#0F172A]">
                     <Info
                       className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]"
                       aria-hidden="true"
                     />
-                    <p className="font-medium leading-relaxed">
+                    <p className="font-semibold leading-relaxed">
                       {outcome.noPhysicalFileNote}
                     </p>
                   </div>
                 )}
 
-                {/* Interactive Checklist */}
-                <div className="p-5 sm:p-6">
+                {/* Interactive Printable Checklist */}
+                <div className="p-5 sm:p-8">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <h4 className="font-display text-base font-extrabold text-[#0F172A]">
@@ -352,28 +487,17 @@ export function RequirementsWizard() {
                         {outcome.checklistSubtitle}
                       </p>
                     </div>
-                    <span className="no-print tabular-nums shrink-0 rounded-full bg-[#EDF3FA] px-3 py-1 text-xs font-extrabold text-[#0B3563]">
+                    <span className="no-print tabular-nums shrink-0 rounded-full bg-[#EEF2F6] px-3 py-1 text-xs font-extrabold text-[#0B3563]">
                       {completedCount}/{totalDocs} siap
                     </span>
                   </div>
 
-                  {/* Slim visual checklist progress bar */}
-                  <div
-                    aria-hidden="true"
-                    className="no-print mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#E2E8F0]"
-                  >
-                    <div
-                      className="h-full rounded-full bg-[#0B3563] transition-[width] duration-200"
-                      style={{ width: `${progressPct}%` }}
-                    />
-                  </div>
-
-                  <ul className="mt-4 divide-y divide-[#F1F5F9]">
+                  <ul className="mt-4 divide-y divide-[#EEF2F6]">
                     {outcome.documents.map((doc) => {
                       const checked = Boolean(checkedIds[doc.id]);
                       return (
                         <li key={doc.id} className="py-1.5">
-                          <label className="flex min-h-[46px] cursor-pointer items-start gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-[#FAF8F3]">
+                          <label className="flex min-h-[46px] cursor-pointer items-start gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-[#F8F7F4]">
                             <input
                               type="checkbox"
                               checked={checked}
@@ -394,7 +518,7 @@ export function RequirementsWizard() {
                               <span
                                 className={`block text-sm font-semibold ${
                                   checked
-                                    ? 'text-[#64748B] line-through'
+                                    ? 'text-[#475569] line-through'
                                     : 'text-[#0F172A]'
                                 }`}
                               >
@@ -416,42 +540,41 @@ export function RequirementsWizard() {
                     Dasar hukum: {outcome.legalBasis}
                   </p>
 
-                  <div className="no-print mt-5 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#EDF2F7] pt-4">
-                    <button
-                      type="button"
-                      onClick={() => window.print()}
-                      className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#0B3563] px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#07213F] active:scale-[0.98]"
-                    >
-                      <Printer className="h-4 w-4" aria-hidden="true" />
-                      <span>Cetak / Simpan PDF</span>
-                    </button>
+                  <div className="no-print mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-5">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => window.print()}
+                        className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#0B3563] px-5 text-sm font-bold text-white transition-colors hover:bg-[#08274B]"
+                      >
+                        <Printer className="h-4 w-4" aria-hidden="true" />
+                        <span>Cetak / Simpan Checklist (PDF)</span>
+                      </button>
 
-                    <div className="flex items-center gap-2">
-                      {completedCount > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => setCheckedIds({})}
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#CBD5E1] px-3.5 text-xs font-bold text-[#334155] hover:bg-[#F8FAFC]"
-                        >
-                          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Reset</span>
-                        </button>
-                      )}
-                      {completedCount === totalDocs && totalDocs > 0 && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#DCFCE7] px-3 py-1 text-xs font-extrabold text-[#166534]">
-                          <CheckCircle2
-                            className="h-3.5 w-3.5"
-                            aria-hidden="true"
-                          />
-                          Berkas Lengkap
-                        </span>
-                      )}
+                      <button
+                        type="button"
+                        onClick={handleRestart}
+                        className="inline-flex min-h-[46px] items-center gap-1.5 rounded-full border border-[#CBD5E1] bg-white px-4 text-xs font-bold text-[#334155] hover:border-[#0B3563] hover:text-[#0B3563]"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Cek Layanan Lain</span>
+                      </button>
                     </div>
+
+                    {completedCount === totalDocs && totalDocs > 0 && (
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCFCE7] px-3 py-1 text-xs font-extrabold text-[#166534]">
+                        <CheckCircle2
+                          className="h-3.5 w-3.5"
+                          aria-hidden="true"
+                        />
+                        Semua berkas siap
+                      </span>
+                    )}
                   </div>
                 </div>
-              </>
+              </motion.div>
             )}
-          </div>
+          </AnimatePresence>
         </div>
       </div>
     </section>

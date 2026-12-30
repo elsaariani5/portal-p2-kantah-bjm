@@ -1,96 +1,77 @@
-import { useEffect, useId, useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
-  CalendarCheck2,
   Check,
   CheckCircle2,
   ChevronDown,
   ClipboardCheck,
-  ClipboardList,
-  Compass,
+  Clock,
   ExternalLink,
   Globe,
   Mail,
   MapPin,
   MessageCircle,
   PhoneCall,
-  Receipt,
 } from 'lucide-react';
 import {
   siteConfig,
   type ContactTopicItem,
   type ContactTopicTone,
 } from '../data/siteConfig';
-import {
-  getWitaServiceStatus,
-  type WitaServiceStatus,
-} from '../utils/witaStatus';
-
-const TOPIC_ICONS: Record<ContactTopicItem['id'], typeof Compass> = {
-  poligon: Compass,
-  syarat: ClipboardList,
-  jadwal: CalendarCheck2,
-  billing: Receipt,
-};
 
 /**
- * Distinct high-contrast color palette per WhatsApp topic (Revisi Konten D):
- * Soft tinted state when unselected; bold solid contrast (>= 4.5:1) when active.
+ * High-contrast WCAG AA+ solid topic pills (Revisi Konten D):
+ * - Pembuatan Poligon: River Teal (#0F766E)
+ * - Tanya Syarat: Sky (#0369A1)
+ * - Jadwal Peninjauan Lapangan: Amber (#B45309)
+ * - Kode Billing / PNBP: Indigo (#4338CA)
+ * Zero colored icon square boxes; clear active checkmark & solid contrast >= 5.0:1.
  */
 const TOPIC_STYLES: Record<
   ContactTopicTone,
   {
     inactiveBtn: string;
-    inactiveIcon: string;
+    inactiveDot: string;
     inactiveHint: string;
     activeBtn: string;
-    activeIcon: string;
     activeHint: string;
     activeCheck: string;
   }
 > = {
-  emerald: {
+  teal: {
     inactiveBtn:
-      'border-[#A7F3D0] bg-[#ECFDF5] text-[#065F46] hover:border-[#047857] hover:bg-[#D1FAE5]',
-    inactiveIcon: 'bg-white text-[#047857] ring-1 ring-[#A7F3D0]',
-    inactiveHint: 'text-[#047857]',
-    activeBtn:
-      'border-[#065F46] bg-[#047857] text-white shadow-sm ring-2 ring-[#047857]/25',
-    activeIcon: 'bg-white/20 text-white',
-    activeHint: 'text-[#F0FDF4]',
-    activeCheck: 'bg-white text-[#047857]',
+      'border-[#99F6E4] bg-[#F0FDFA] text-[#115E59] hover:border-[#0F766E]',
+    inactiveDot: 'bg-[#0F766E]',
+    inactiveHint: 'text-[#115E59]',
+    activeBtn: 'border-[#115E59] bg-[#0F766E] text-white',
+    activeHint: 'text-white',
+    activeCheck: 'bg-white text-[#0F766E]',
   },
   sky: {
     inactiveBtn:
-      'border-[#BAE6FD] bg-[#F0F9FF] text-[#0C4A6E] hover:border-[#0369A1] hover:bg-[#E0F2FE]',
-    inactiveIcon: 'bg-white text-[#0369A1] ring-1 ring-[#BAE6FD]',
-    inactiveHint: 'text-[#0369A1]',
-    activeBtn:
-      'border-[#075985] bg-[#0369A1] text-white shadow-sm ring-2 ring-[#0369A1]/25',
-    activeIcon: 'bg-white/20 text-white',
-    activeHint: 'text-[#F0F9FF]',
+      'border-[#BAE6FD] bg-[#F0F9FF] text-[#0C4A6E] hover:border-[#0369A1]',
+    inactiveDot: 'bg-[#0369A1]',
+    inactiveHint: 'text-[#0C4A6E]',
+    activeBtn: 'border-[#075985] bg-[#0369A1] text-white',
+    activeHint: 'text-white',
     activeCheck: 'bg-white text-[#0369A1]',
   },
   amber: {
     inactiveBtn:
-      'border-[#FDE68A] bg-[#FFFBEB] text-[#78350F] hover:border-[#B45309] hover:bg-[#FEF3C7]',
-    inactiveIcon: 'bg-white text-[#92400E] ring-1 ring-[#FDE68A]',
-    inactiveHint: 'text-[#92400E]',
-    activeBtn:
-      'border-[#78350F] bg-[#92400E] text-white shadow-sm ring-2 ring-[#92400E]/25',
-    activeIcon: 'bg-white/20 text-[#FDE68A]',
-    activeHint: 'text-[#FFFBEB]',
+      'border-[#FDE68A] bg-[#FFFBEB] text-[#78350F] hover:border-[#B45309]',
+    inactiveDot: 'bg-[#B45309]',
+    inactiveHint: 'text-[#78350F]',
+    activeBtn: 'border-[#92400E] bg-[#B45309] text-white',
+    activeHint: 'text-white',
     activeCheck: 'bg-white text-[#92400E]',
   },
   indigo: {
     inactiveBtn:
-      'border-[#C7D2FE] bg-[#EEF2FF] text-[#312E81] hover:border-[#4338CA] hover:bg-[#E0E7FF]',
-    inactiveIcon: 'bg-white text-[#4338CA] ring-1 ring-[#C7D2FE]',
-    inactiveHint: 'text-[#4338CA]',
-    activeBtn:
-      'border-[#3730A3] bg-[#4338CA] text-white shadow-sm ring-2 ring-[#4338CA]/25',
-    activeIcon: 'bg-white/20 text-white',
-    activeHint: 'text-[#EEF2FF]',
+      'border-[#C7D2FE] bg-[#EEF2FF] text-[#312E81] hover:border-[#4338CA]',
+    inactiveDot: 'bg-[#4338CA]',
+    inactiveHint: 'text-[#312E81]',
+    activeBtn: 'border-[#3730A3] bg-[#4338CA] text-white',
+    activeHint: 'text-white',
     activeCheck: 'bg-white text-[#4338CA]',
   },
 };
@@ -103,25 +84,9 @@ export function ContactFooterSection() {
   const [locationText, setLocationText] = useState('');
   const [extraNote, setExtraNote] = useState('');
   const [docsOpen, setDocsOpen] = useState(false);
-  const [witaStatus, setWitaStatus] = useState<WitaServiceStatus>(() =>
-    getWitaServiceStatus(),
-  );
 
   const docsPanelId = useId();
   const reduceMotion = useReducedMotion() ?? false;
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setWitaStatus(getWitaServiceStatus());
-    }, 60_000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  const officeVisualSrc =
-    siteConfig.assets.officePhotoUrl ?? siteConfig.assets.officeIllustration;
-  const officeVisualAlt = siteConfig.assets.officePhotoUrl
-    ? `Foto tampak depan ${siteConfig.institution.office}`
-    : siteConfig.assets.officeIllustrationAlt;
 
   const handleSubmitWa = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -142,47 +107,36 @@ export function ContactFooterSection() {
 
   return (
     <>
-      {/* Full-bleed Cool Mist (#EDF2F7) Contact & Office Location Band */}
-      <section
-        id="kontak"
-        className="no-print bg-[#EDF2F7] py-16 sm:py-24"
-      >
+      {/* Warm Off-White (#F8F7F4) Contact Form & Real Google Maps Location */}
+      <section id="kontak" className="no-print bg-[#F8F7F4] py-16 sm:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="max-w-2xl">
             <h2 className="font-display text-2xl font-extrabold text-[#0B3563] sm:text-3xl">
               {siteConfig.contact.heading}
             </h2>
-            <p className="mt-2 max-w-[62ch] text-[15px] text-[#334155] sm:text-base">
+            <p className="mt-2 max-w-[60ch] text-[15px] text-[#475569] sm:text-base">
               {siteConfig.contact.description}
             </p>
           </div>
 
           <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
-            {/* Left: Structured WhatsApp Form with Distinct Colored Topic Buttons */}
-            <div className="overflow-hidden rounded-3xl bg-white shadow-card lg:col-span-6">
+            {/* Left: Structured WhatsApp Admin P2 Form + 4 Colored Topic Pills */}
+            <div className="overflow-hidden rounded-3xl border border-[#DCE3EC] bg-white shadow-sheet lg:col-span-6">
               <form onSubmit={handleSubmitWa} className="p-5 sm:p-6">
-                <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#E6F6F0] text-[#047857]">
-                    <MessageCircle className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h3 className="font-display text-base font-extrabold text-[#0F172A] sm:text-lg">
-                      {siteConfig.contact.whatsappForm.title}
-                    </h3>
-                    <p className="mt-0.5 text-xs leading-relaxed text-[#475569]">
-                      {siteConfig.contact.whatsappForm.subtitle}
-                    </p>
-                  </div>
-                </div>
+                <h3 className="font-display text-lg font-extrabold text-[#0B3563]">
+                  {siteConfig.contact.whatsappForm.title}
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-[#475569]">
+                  {siteConfig.contact.whatsappForm.subtitle}
+                </p>
 
                 <fieldset className="mt-5">
                   <legend className="text-xs font-extrabold text-[#0F172A]">
-                    Pilih Topik Kendala
+                    Topik Kendala
                   </legend>
                   <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     {siteConfig.contact.whatsappForm.topics.map((item) => {
                       const active = selectedTopic.id === item.id;
-                      const Icon = TOPIC_ICONS[item.id];
                       const palette = TOPIC_STYLES[item.tone];
                       return (
                         <button
@@ -190,23 +144,22 @@ export function ContactFooterSection() {
                           type="button"
                           aria-pressed={active}
                           onClick={() => setSelectedTopic(item)}
-                          className={`relative flex min-h-[64px] items-start gap-2.5 rounded-2xl border p-3 text-left transition-all duration-150 ${
+                          className={`relative flex min-h-[60px] items-start justify-between gap-2.5 rounded-2xl border px-3.5 py-3 text-left transition-colors duration-150 ${
                             active ? palette.activeBtn : palette.inactiveBtn
                           }`}
                         >
-                          <span
-                            className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-colors ${
-                              active ? palette.activeIcon : palette.inactiveIcon
-                            }`}
-                          >
-                            <Icon className="h-4 w-4" aria-hidden="true" />
-                          </span>
-                          <span className="min-w-0 flex-1 pr-4">
-                            <span className="block font-display text-xs font-extrabold leading-snug sm:text-[13px]">
-                              {item.label}
+                          <span className="min-w-0">
+                            <span className="flex items-center gap-2 font-display text-[13px] font-extrabold leading-snug">
+                              {!active && (
+                                <span
+                                  aria-hidden="true"
+                                  className={`h-2 w-2 shrink-0 rounded-full ${palette.inactiveDot}`}
+                                />
+                              )}
+                              <span>{item.label}</span>
                             </span>
                             <span
-                              className={`mt-0.5 block text-[11px] font-medium leading-tight ${
+                              className={`mt-0.5 block text-xs font-medium leading-snug ${
                                 active
                                   ? palette.activeHint
                                   : palette.inactiveHint
@@ -218,7 +171,7 @@ export function ContactFooterSection() {
                           {active && (
                             <span
                               aria-hidden="true"
-                              className={`absolute top-2.5 right-2.5 flex h-4.5 w-4.5 items-center justify-center rounded-full ${palette.activeCheck}`}
+                              className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${palette.activeCheck}`}
                             >
                               <Check className="h-3 w-3" strokeWidth={3} />
                             </span>
@@ -245,7 +198,7 @@ export function ContactFooterSection() {
                       placeholder="Contoh: Ahmad Rifani"
                       value={senderName}
                       onChange={(e) => setSenderName(e.target.value)}
-                      className="mt-1 min-h-[46px] w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0B3563] focus:bg-white"
+                      className="mt-1 min-h-[46px] w-full rounded-xl border border-[#CBD5E1] bg-[#F8F7F4] px-3.5 text-sm text-[#0F172A] placeholder:text-[#475569] focus:border-[#0B3563] focus:bg-white"
                     />
                   </div>
                   <div>
@@ -263,7 +216,7 @@ export function ContactFooterSection() {
                       placeholder="Contoh: Kel. Pemurus Luar"
                       value={locationText}
                       onChange={(e) => setLocationText(e.target.value)}
-                      className="mt-1 min-h-[46px] w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0B3563] focus:bg-white"
+                      className="mt-1 min-h-[46px] w-full rounded-xl border border-[#CBD5E1] bg-[#F8F7F4] px-3.5 text-sm text-[#0F172A] placeholder:text-[#475569] focus:border-[#0B3563] focus:bg-white"
                     />
                   </div>
                 </div>
@@ -281,13 +234,13 @@ export function ContactFooterSection() {
                     placeholder="Contoh: Kendala unggah ZIP SHP atau nomor berkas OSS"
                     value={extraNote}
                     onChange={(e) => setExtraNote(e.target.value)}
-                    className="mt-1 min-h-[46px] w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0B3563] focus:bg-white"
+                    className="mt-1 min-h-[46px] w-full rounded-xl border border-[#CBD5E1] bg-[#F8F7F4] px-3.5 text-sm text-[#0F172A] placeholder:text-[#475569] focus:border-[#0B3563] focus:bg-white"
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="mt-5 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#0B3563] px-5 text-sm font-extrabold text-white shadow-sm transition-colors hover:bg-[#07213F] active:scale-[0.98]"
+                  className="mt-5 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#0B3563] px-5 text-sm font-extrabold text-white transition-colors hover:bg-[#08274B] active:scale-[0.98]"
                 >
                   <MessageCircle className="h-4.5 w-4.5" aria-hidden="true" />
                   <span>
@@ -301,13 +254,13 @@ export function ContactFooterSection() {
               </form>
 
               {/* Collapsible 4 Office Polygon Assistance Docs */}
-              <div className="border-t border-[#E2E8F0] bg-[#F8FAFC]">
+              <div className="border-t border-[#E2E8F0] bg-[#F8F7F4]">
                 <button
                   type="button"
                   aria-expanded={docsOpen}
                   aria-controls={docsPanelId}
                   onClick={() => setDocsOpen((prev) => !prev)}
-                  className="flex min-h-[50px] w-full items-center justify-between gap-3 px-5 py-3 text-left text-sm font-bold text-[#0B3563] transition-colors hover:bg-[#EDF3FA] sm:px-6"
+                  className="flex min-h-[50px] w-full items-center justify-between gap-3 px-5 py-3 text-left text-sm font-bold text-[#0B3563] transition-colors hover:bg-[#EEF2F6] sm:px-6"
                 >
                   <span>{siteConfig.contact.officePolygonDocs.toggleLabel}</span>
                   <ChevronDown
@@ -349,7 +302,7 @@ export function ContactFooterSection() {
                             (doc) => (
                               <li key={doc} className="flex items-start gap-2">
                                 <CheckCircle2
-                                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0B3563]"
+                                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0F766E]"
                                   aria-hidden="true"
                                 />
                                 <span>{doc}</span>
@@ -364,134 +317,119 @@ export function ContactFooterSection() {
               </div>
             </div>
 
-            {/* Right: Building Visual + Live WITA Status + Google Maps Embed */}
-            <div className="flex flex-col justify-between overflow-hidden rounded-3xl bg-white shadow-card lg:col-span-6">
+            {/* Right: Authentic Google Maps Embed + Static Hours (Zero Pulsing Dot) */}
+            <div className="flex flex-col justify-between rounded-3xl border border-[#DCE3EC] bg-white p-5 shadow-sheet sm:p-6 lg:col-span-6">
               <div>
-                {/* Compact Office Facade / Architectural Banner Strip */}
-                <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#07213F] sm:aspect-[21/8]">
-                  <img
-                    src={officeVisualSrc}
-                    alt={officeVisualAlt}
-                    width={800}
-                    height={305}
-                    loading="lazy"
-                    className="h-full w-full object-cover"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#061B33]/85 via-[#061B33]/25 to-transparent"
-                  />
-                  <div className="absolute inset-x-4 bottom-3 flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-display text-xs font-extrabold text-white sm:text-sm">
-                      {siteConfig.assets.officeVisualCaption}
-                    </span>
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
-                        witaStatus.isOpen
-                          ? 'bg-[#DCFCE7] text-[#166534]'
-                          : 'bg-white/90 text-[#0F172A]'
-                      }`}
-                    >
-                      <span className="relative flex h-2 w-2">
-                        {!reduceMotion && (
-                          <span
-                            className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${
-                              witaStatus.isOpen
-                                ? 'bg-emerald-500'
-                                : 'bg-amber-500'
-                            }`}
-                          />
-                        )}
-                        <span
-                          className={`relative inline-flex h-2 w-2 rounded-full ${
-                            witaStatus.isOpen
-                              ? 'bg-emerald-600'
-                              : 'bg-amber-600'
-                          }`}
-                        />
-                      </span>
-                      {witaStatus.isOpen ? 'Buka Sekarang' : 'Di Luar Jam Loket'}
-                    </span>
-                  </div>
-                </div>
+                <h3 className="font-display text-lg font-extrabold text-[#0B3563]">
+                  Lokasi Kantor & Jam Layanan
+                </h3>
 
-                <div className="p-5 sm:p-6">
-                  <h3 className="font-display text-base font-extrabold text-[#0F172A]">
-                    Lokasi & Jam Pelayanan Loket
-                  </h3>
-                  <p className="mt-2 flex items-start gap-2 text-sm text-[#334155]">
+                <div className="mt-3 space-y-2 text-sm text-[#334155]">
+                  <p className="flex items-start gap-2">
                     <MapPin
                       className="mt-0.5 h-4 w-4 shrink-0 text-[#0B3563]"
                       aria-hidden="true"
                     />
                     <span>{siteConfig.institution.address}</span>
                   </p>
-                  <p className="tabular-nums mt-1 pl-6 text-xs font-medium text-[#475569]">
-                    {siteConfig.institution.serviceHours.fullLabel} · Sekarang:{' '}
-                    {witaStatus.dayName}, {witaStatus.timeText}
-                  </p>
-
-                  <div className="mt-4 overflow-hidden rounded-2xl bg-[#E2E8F0]">
-                    <iframe
-                      title="Peta Lokasi Kantor Pertanahan Kota Banjarmasin"
-                      src={siteConfig.links.googleMapsEmbed}
-                      loading="lazy"
-                      referrerPolicy="no-referrer-when-downgrade"
-                      className="h-[235px] w-full border-0 sm:h-[250px]"
-                    />
-                  </div>
-
-                  <a
-                    href={siteConfig.links.googleMaps}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-4 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-4 text-sm font-bold text-[#0B3563] transition-colors hover:border-[#0B3563] hover:bg-[#F8FAFC]"
-                  >
-                    <MapPin className="h-4 w-4" aria-hidden="true" />
-                    <span>Buka Petunjuk Arah di Google Maps</span>
-                    <ExternalLink
-                      className="h-3.5 w-3.5 opacity-80"
+                  <p className="flex items-center gap-2 text-xs font-bold text-[#0F766E]">
+                    <Clock
+                      className="h-4 w-4 shrink-0"
                       aria-hidden="true"
                     />
-                  </a>
+                    <span className="tabular-nums">
+                      Jam Loket: {siteConfig.institution.serviceHours.fullLabel}
+                    </span>
+                  </p>
+                </div>
+
+                <div className="mt-4 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#EEF2F6]">
+                  <iframe
+                    title="Peta Lokasi Kantor Pertanahan Kota Banjarmasin"
+                    src={siteConfig.links.googleMapsEmbed}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    className="h-[300px] w-full border-0 sm:h-[325px]"
+                  />
                 </div>
               </div>
+
+              <a
+                href={siteConfig.links.googleMaps}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full border border-[#CBD5E1] bg-[#F8F7F4] px-5 text-sm font-bold text-[#0B3563] transition-colors hover:border-[#0B3563] hover:bg-white"
+              >
+                <MapPin className="h-4 w-4" aria-hidden="true" />
+                <span>Buka Petunjuk Arah di Google Maps</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Midnight Navy (#061B33) Official Footer with Extra Mobile Bottom Padding for Floating Dock */}
-      <footer className="no-print bg-[#061B33] text-white">
-        <div className="mx-auto max-w-6xl px-4 pt-12 pb-28 sm:px-6 md:py-14">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            {/* Column 1: Official ATR/BPN Logo Identity & Survey CTA */}
-            <div className="lg:col-span-4">
-              <div className="flex items-center gap-3">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white p-1 shadow-sm ring-2 ring-[#F5B800]/45">
-                  <img
-                    src={siteConfig.assets.logoAtrBpn}
-                    alt={siteConfig.assets.logoAlt}
-                    width={40}
-                    height={40}
-                    loading="lazy"
-                    className="h-10 w-10 object-contain"
-                  />
-                </span>
-                <div>
-                  <p className="font-display text-sm font-extrabold text-white">
-                    {siteConfig.institution.office}
-                  </p>
-                  <p className="text-xs font-medium text-[#B8D2EC]">
-                    {siteConfig.institution.section}
-                  </p>
-                </div>
+      {/* Cinematic Midnight Navy (#071A30) Footer featuring Real Menara Pandang Siring Photo */}
+      <footer className="no-print relative overflow-hidden bg-[#071A30] text-white">
+        {/* Atmospheric Real Menara Pandang Siring Panoramic Banner melting seamlessly into #071A30 */}
+        <div className="relative h-[165px] w-full overflow-hidden sm:h-[210px] lg:h-[235px]">
+          <img
+            src={siteConfig.assets.siringPhoto}
+            alt={siteConfig.assets.siringPhotoAlt}
+            width={1000}
+            height={750}
+            loading="lazy"
+            className="h-full w-full object-cover object-[50%_54%]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(to top, #071A30 0%, rgba(7, 26, 48, 0.78) 32%, rgba(7, 26, 48, 0.28) 68%, rgba(7, 26, 48, 0.18) 100%)',
+            }}
+          />
+          <div className="absolute inset-x-0 bottom-4 z-10 mx-auto flex max-w-6xl items-end justify-between gap-4 px-4 sm:px-6">
+            <div className="flex items-center gap-3">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white p-1 shadow-sheet">
+                <img
+                  src={siteConfig.assets.logoAtrBpn}
+                  alt={siteConfig.assets.logoAlt}
+                  width={40}
+                  height={40}
+                  loading="lazy"
+                  className="h-10 w-10 object-contain"
+                />
+              </span>
+              <div>
+                <p className="font-display text-sm font-extrabold text-white sm:text-base">
+                  {siteConfig.institution.office}
+                </p>
+                <p className="text-xs font-semibold text-[#F5B800]">
+                  {siteConfig.institution.section} · Kota Banjarmasin
+                </p>
               </div>
+            </div>
+            <span className="hidden text-xs font-semibold text-[#E2ECF7] sm:inline">
+              Menara Pandang Siring · Sungai Martapura
+            </span>
+          </div>
+        </div>
 
-              <p className="mt-3.5 text-xs leading-relaxed text-[#C7DDF4]">
+        <div className="relative z-10 mx-auto max-w-6xl px-4 pt-8 pb-28 sm:px-6 md:pt-10 md:pb-14">
+          <div className="grid grid-cols-1 gap-9 lg:grid-cols-12">
+            {/* Column 1: Address, Motto & Survey CTA */}
+            <div className="lg:col-span-4">
+              <h3 className="font-display text-xs font-extrabold uppercase tracking-wider text-[#F5B800]">
+                Alamat & Layanan
+              </h3>
+              <p className="mt-3.5 text-xs leading-relaxed text-[#E2ECF7]">
                 {siteConfig.institution.address}
               </p>
-              <p className="mt-2 text-xs font-bold text-[#FCD34D]">
+              <p className="tabular-nums mt-2 text-xs font-semibold text-[#D6E5F5]">
+                Jam Loket: {siteConfig.institution.serviceHours.fullLabel}
+              </p>
+              <p className="mt-2.5 text-xs font-extrabold text-[#F5B800]">
                 &ldquo;{siteConfig.institution.motto}&rdquo;
               </p>
 
@@ -499,7 +437,7 @@ export function ContactFooterSection() {
                 href={siteConfig.links.surveiKepuasan}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#F5B800] px-4 text-sm font-extrabold text-[#061B33] transition-colors hover:bg-[#FFCA2C]"
+                className="mt-5 inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#F5B800] px-5 text-sm font-extrabold text-[#071A30] transition-colors hover:bg-[#E0A800]"
               >
                 <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
                 <span>Isi Survei Kepuasan</span>
@@ -507,18 +445,18 @@ export function ContactFooterSection() {
               </a>
             </div>
 
-            {/* Column 2: Contacts & Social Links */}
+            {/* Column 2: Official Contacts & Social Channels */}
             <div className="lg:col-span-4">
-              <h3 className="font-display text-xs font-extrabold uppercase tracking-wider text-[#FCD34D]">
+              <h3 className="font-display text-xs font-extrabold uppercase tracking-wider text-[#F5B800]">
                 Kontak & Media Sosial
               </h3>
-              <ul className="mt-3 space-y-2 text-xs text-[#DCE8F7]">
+              <ul className="mt-3.5 space-y-2 text-xs font-medium text-[#EFF5FC]">
                 <li>
                   <a
                     href={siteConfig.links.waAdminP2}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[34px] items-center gap-2 hover:text-white hover:underline"
+                    className="inline-flex min-h-[34px] items-center gap-2 hover:text-[#F5B800] hover:underline"
                   >
                     <MessageCircle
                       className="h-3.5 w-3.5 shrink-0 text-[#F5B800]"
@@ -534,7 +472,7 @@ export function ContactFooterSection() {
                     href={siteConfig.links.waPengaduan}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[34px] items-center gap-2 hover:text-white hover:underline"
+                    className="inline-flex min-h-[34px] items-center gap-2 hover:text-[#F5B800] hover:underline"
                   >
                     <PhoneCall
                       className="h-3.5 w-3.5 shrink-0 text-[#F5B800]"
@@ -548,7 +486,7 @@ export function ContactFooterSection() {
                 <li>
                   <a
                     href={`mailto:${siteConfig.links.email}`}
-                    className="inline-flex min-h-[34px] items-center gap-2 hover:text-white hover:underline"
+                    className="inline-flex min-h-[34px] items-center gap-2 hover:text-[#F5B800] hover:underline"
                   >
                     <Mail
                       className="h-3.5 w-3.5 shrink-0 text-[#F5B800]"
@@ -562,7 +500,7 @@ export function ContactFooterSection() {
                     href={siteConfig.links.websiteInduk}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[34px] items-center gap-2 hover:text-white hover:underline"
+                    className="inline-flex min-h-[34px] items-center gap-2 hover:text-[#F5B800] hover:underline"
                   >
                     <Globe
                       className="h-3.5 w-3.5 shrink-0 text-[#F5B800]"
@@ -573,14 +511,14 @@ export function ContactFooterSection() {
                 </li>
               </ul>
 
-              <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5 border-t border-white/12 pt-3 text-xs text-[#C7DDF4]">
+              <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1.5 border-t border-[#1D3B5E] pt-3.5 text-xs font-medium text-[#D6E5F5]">
                 {siteConfig.socials.map((soc) => (
                   <a
                     key={soc.platform}
                     href={soc.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-white hover:underline"
+                    className="hover:text-[#F5B800] hover:underline"
                   >
                     {soc.platform} ({soc.handle})
                   </a>
@@ -590,10 +528,10 @@ export function ContactFooterSection() {
 
             {/* Column 3: Legal Basis */}
             <div className="lg:col-span-4">
-              <h3 className="font-display text-xs font-extrabold uppercase tracking-wider text-[#FCD34D]">
+              <h3 className="font-display text-xs font-extrabold uppercase tracking-wider text-[#F5B800]">
                 Dasar Hukum
               </h3>
-              <ul className="mt-3 space-y-1.5 text-xs leading-relaxed text-[#C7DDF4]">
+              <ul className="mt-3.5 space-y-1.5 text-xs leading-relaxed text-[#E2ECF7]">
                 {siteConfig.regulations.map((reg) => (
                   <li key={reg}>· {reg}</li>
                 ))}
@@ -601,10 +539,10 @@ export function ContactFooterSection() {
             </div>
           </div>
 
-          <div className="mt-8 flex flex-col justify-between gap-2 border-t border-white/12 pt-5 text-xs text-[#9BB9D9] sm:flex-row sm:items-center">
+          <div className="mt-9 flex flex-col justify-between gap-2 border-t border-[#1D3B5E] pt-5 text-xs text-[#C8DCF0] sm:flex-row sm:items-center">
             <p>
-              &copy; {new Date().getFullYear()} {siteConfig.institution.office} —{' '}
-              {siteConfig.institution.section}
+              &copy; {new Date().getFullYear()} {siteConfig.institution.office}{' '}
+              — {siteConfig.institution.section}
             </p>
             <p>{siteConfig.institution.ministry}</p>
           </div>

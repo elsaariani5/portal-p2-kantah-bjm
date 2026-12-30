@@ -12,7 +12,7 @@ import { siteConfig, type MobileDockItem } from '../data/siteConfig';
 
 const PILL_SPRING = {
   type: 'spring' as const,
-  stiffness: 430,
+  stiffness: 440,
   damping: 34,
   mass: 0.78,
 };
@@ -31,7 +31,7 @@ const OBSERVED_SECTION_IDS = [
   'cek-syarat',
   'alur',
   'poligon',
-  'panduan-warna',
+  'faq',
   'kontak',
 ] as const;
 
@@ -45,7 +45,7 @@ function mapSectionToMobileHref(sectionId: string): string {
     case 'alur':
       return '#cek-syarat';
     case 'poligon':
-    case 'panduan-warna':
+    case 'faq':
       return '#poligon';
     case 'kontak':
       return '#kontak';
@@ -63,20 +63,20 @@ function mapSectionToDesktopHref(sectionId: string): string {
     case 'alur':
       return '#alur';
     case 'poligon':
-    case 'panduan-warna':
+    case 'faq':
       return '#poligon';
     case 'kontak':
       return '#kontak';
     default:
-      return '#layanan';
+      return '';
   }
 }
 
 /**
- * Dual-mode responsive navigation:
- * - Desktop (>= 768px): Sticky Glass Top Navbar adapted from 21st.dev #45733 (@themeocean).
- * - Mobile (< 768px): Clean compact top bar (no hamburger) + Floating Bottom Navigation Dock
- *   adapted from 21st.dev #8476 ("Floating Dock Navigation" by @erikvalencia1) with Framer Motion morphing pill.
+ * Responsive GovTech Super-App Navigation:
+ * - Desktop (>= 768px): Sticky Floating White Pill Navbar adapted from 21st.dev #45733 (@themeocean).
+ * - Mobile (< 768px): Compact solid white top bar (zero hamburger) + Native-feel solid white
+ *   Floating Pill Bottom Navigation Dock adapted from 21st.dev #8476 (@erikvalencia1) & #52886 (@xevrion).
  */
 export function Navbar() {
   const desktopNavItems = siteConfig.navigation.items;
@@ -104,7 +104,7 @@ export function Navbar() {
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
-      setScrolled(y > 16);
+      setScrolled(y > 20);
       if (y < 140) {
         setActiveSectionId('beranda');
       }
@@ -133,7 +133,7 @@ export function Navbar() {
           setActiveSectionId(visible.target.id);
         }
       },
-      { rootMargin: '-25% 0px -55% 0px', threshold: [0, 0.2, 0.45, 0.75] },
+      { rootMargin: '-24% 0px -56% 0px', threshold: [0, 0.2, 0.45, 0.75] },
     );
 
     sections.forEach((sec) => observer.observe(sec));
@@ -143,27 +143,25 @@ export function Navbar() {
   return (
     <>
       {/* Mobile Compact Top Bar (< 768px) — Zero Hamburger Menu */}
-      <header className="no-print sticky top-0 z-40 border-b border-white/12 bg-[#07213F]/95 backdrop-blur-md md:hidden">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-3.5">
+      <header className="no-print sticky top-0 z-40 border-b border-[#E2E8F0] bg-white md:hidden">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4">
           <a
             href="#beranda"
             onClick={() => handleSelectHref('#beranda')}
             className="flex min-h-[44px] min-w-0 items-center gap-2.5"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white p-0.5 shadow-sm ring-1 ring-white/25">
-              <img
-                src={siteConfig.assets.logoAtrBpn}
-                alt={siteConfig.assets.logoAlt}
-                width={32}
-                height={32}
-                className="h-8 w-8 object-contain"
-              />
-            </span>
+            <img
+              src={siteConfig.assets.logoAtrBpn}
+              alt={siteConfig.assets.logoAlt}
+              width={32}
+              height={32}
+              className="h-8 w-8 shrink-0 object-contain"
+            />
             <span className="flex min-w-0 flex-col leading-tight">
-              <span className="truncate font-display text-sm font-extrabold text-white">
+              <span className="truncate font-display text-sm font-extrabold text-[#0B3563]">
                 {siteConfig.institution.mobileBrandShort}
               </span>
-              <span className="truncate text-xs font-medium text-[#B8D2EC]">
+              <span className="truncate text-xs font-medium text-[#475569]">
                 ATR/BPN Banjarmasin
               </span>
             </span>
@@ -173,7 +171,7 @@ export function Navbar() {
             href={siteConfig.links.surveiKepuasan}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full bg-[#F5B800] px-3.5 text-xs font-extrabold text-[#061B33] shadow-sm transition-colors hover:bg-[#FFCA2C] active:scale-[0.97]"
+            className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full bg-[#F5B800] px-4 text-xs font-extrabold text-[#071A30] transition-colors hover:bg-[#E0A800] active:scale-[0.97]"
           >
             <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{siteConfig.navigation.mobileSurveyLabel}</span>
@@ -181,30 +179,28 @@ export function Navbar() {
         </div>
       </header>
 
-      {/* Desktop Sticky Glass Top Navbar (>= 768px) */}
-      <header className="no-print sticky top-0 z-40 hidden bg-[#07213F]/0 px-4 pt-3 pb-1 md:block sm:px-6">
+      {/* Desktop Sticky Floating White Pill Navbar (>= 768px) */}
+      <header className="no-print sticky top-3 z-40 hidden px-4 md:block sm:px-6">
         <nav
           aria-label="Navigasi Utama"
-          className={`mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full border px-3 py-1.5 backdrop-blur-xl transition-[background-color,box-shadow,border-color] duration-200 ${
+          className={`mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full border bg-white px-3 py-1.5 transition-[box-shadow,border-color] duration-200 ${
             scrolled
-              ? 'border-[#CBD5E1] bg-white/95 shadow-card-hover'
-              : 'border-white/70 bg-white/92 shadow-card'
+              ? 'border-[#CBD5E1] shadow-nav'
+              : 'border-[#DCE3EC] shadow-sheet'
           }`}
         >
           <a
             href="#beranda"
             onClick={() => handleSelectHref('#beranda')}
-            className="flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-full py-1 pl-1 pr-2.5 text-left transition-opacity hover:opacity-90"
+            className="flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-full py-1 pl-1.5 pr-3 text-left transition-opacity hover:opacity-90"
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white p-0.5 ring-1 ring-[#DCE5F0]">
-              <img
-                src={siteConfig.assets.logoAtrBpn}
-                alt={siteConfig.assets.logoAlt}
-                width={36}
-                height={36}
-                className="h-9 w-9 object-contain"
-              />
-            </span>
+            <img
+              src={siteConfig.assets.logoAtrBpn}
+              alt={siteConfig.assets.logoAlt}
+              width={36}
+              height={36}
+              className="h-9 w-9 shrink-0 object-contain"
+            />
             <span className="flex flex-col leading-tight">
               <span className="font-display text-sm font-extrabold text-[#0B3563]">
                 {siteConfig.institution.shortName}
@@ -217,13 +213,11 @@ export function Navbar() {
 
           <ul
             role="list"
-            className="flex items-center gap-0.5"
+            className="flex items-center gap-1"
             onPointerLeave={() => setHoveredDesktopHref(null)}
           >
             {desktopNavItems.map((item) => {
-              const isActive =
-                activeSectionId !== 'beranda' &&
-                item.href === activeDesktopHref;
+              const isActive = item.href === activeDesktopHref;
               const isHighlighted = item.href === highlightedDesktop;
               return (
                 <li key={item.href}>
@@ -237,25 +231,27 @@ export function Navbar() {
                     }
                     onFocus={() => setHoveredDesktopHref(item.href)}
                     onBlur={() => setHoveredDesktopHref(null)}
-                    className={`relative isolate inline-flex min-h-[42px] items-center rounded-full px-3 text-sm font-semibold transition-colors duration-150 lg:px-3.5 ${
-                      isHighlighted ? 'text-[#0B3563]' : 'text-[#334155]'
+                    className={`relative isolate inline-flex min-h-[40px] items-center rounded-full px-4 text-sm font-bold transition-colors duration-150 ${
+                      isActive && !hoveredDesktopHref
+                        ? 'text-white'
+                        : isHighlighted
+                          ? 'text-[#0B3563]'
+                          : 'text-[#334155]'
                     }`}
                   >
                     {isHighlighted && (
                       <motion.span
-                        layoutId={`desktop-nav-pill-${desktopPillId}`}
+                        layoutId={`desktop-pill-${desktopPillId}`}
                         aria-hidden="true"
                         transition={reduceMotion ? { duration: 0 } : PILL_SPRING}
-                        className="absolute inset-0 -z-10 rounded-full bg-[#E8F0FA]"
+                        className={`absolute inset-0 -z-10 rounded-full ${
+                          isActive && !hoveredDesktopHref
+                            ? 'bg-[#0B3563]'
+                            : 'bg-[#EEF2F6]'
+                        }`}
                       />
                     )}
                     <span>{item.label}</span>
-                    {isActive && (
-                      <span
-                        aria-hidden="true"
-                        className="ml-1.5 h-1.5 w-1.5 rounded-full bg-[#F5B800]"
-                      />
-                    )}
                   </a>
                 </li>
               );
@@ -266,7 +262,7 @@ export function Navbar() {
             href={siteConfig.links.surveiKepuasan}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-full bg-[#F5B800] px-4 text-sm font-extrabold text-[#061B33] shadow-sm transition-colors duration-150 hover:bg-[#FFCA2C] active:scale-[0.98]"
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full bg-[#F5B800] px-4.5 text-sm font-extrabold text-[#071A30] transition-colors duration-150 hover:bg-[#E0A800] active:scale-[0.98]"
           >
             <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
             <span>{siteConfig.navigation.ctaLabel}</span>
@@ -274,7 +270,7 @@ export function Navbar() {
         </nav>
       </header>
 
-      {/* Mobile Floating Bottom Navigation Dock (< 768px) — Always Crisp Over Dark & Light Bands */}
+      {/* Mobile Native-Feel Floating Pill Bottom Navigation Dock (< 768px) */}
       <nav
         aria-label="Navigasi Bawah Mobile"
         style={{
@@ -282,7 +278,7 @@ export function Navbar() {
         }}
         className="no-print print:hidden fixed inset-x-3 bottom-3 z-40 md:hidden"
       >
-        <div className="mx-auto max-w-md rounded-2xl border border-[#0B3563]/15 bg-white/96 p-1.5 shadow-dock ring-1 ring-white/85 backdrop-blur-xl">
+        <div className="mx-auto max-w-md rounded-full border border-[#CBD5E1] bg-white p-1.5 shadow-dock">
           <ul role="list" className="grid grid-cols-5 gap-1">
             {mobileDockItems.map((item) => {
               const Icon = MOBILE_DOCK_ICONS[item.id];
@@ -293,10 +289,10 @@ export function Navbar() {
                     href={item.href}
                     aria-current={isActive ? 'page' : undefined}
                     onClick={() => handleSelectHref(item.href)}
-                    className={`relative isolate flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-center transition-colors duration-150 ${
+                    className={`relative isolate flex min-h-[50px] flex-col items-center justify-center gap-1 rounded-full px-1 py-1.5 text-center transition-colors duration-150 ${
                       isActive
                         ? 'text-white'
-                        : 'text-[#334155] hover:bg-[#F1F5F9] hover:text-[#0B3563]'
+                        : 'text-[#334155] hover:bg-[#F8F7F4] hover:text-[#0B3563]'
                     }`}
                   >
                     {isActive && (
@@ -304,13 +300,14 @@ export function Navbar() {
                         layoutId={`mobile-dock-pill-${mobileDockPillId}`}
                         aria-hidden="true"
                         transition={reduceMotion ? { duration: 0 } : PILL_SPRING}
-                        className="absolute inset-0 -z-10 rounded-xl bg-[#0B3563] shadow-sm"
+                        className="absolute inset-0 -z-10 rounded-full bg-[#0B3563]"
                       />
                     )}
                     <Icon
                       className={`h-[18px] w-[18px] shrink-0 ${
                         isActive ? 'text-[#F5B800]' : 'text-[#0B3563]'
                       }`}
+                      strokeWidth={isActive ? 2.2 : 1.9}
                       aria-hidden="true"
                     />
                     <span className="text-[11px] font-bold leading-none tracking-tight">
