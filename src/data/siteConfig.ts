@@ -1014,7 +1014,7 @@ export const siteConfig = {
   },
 
   regulations: [
-    'Juknis PTP Nomor 6/JUKNIS-500.NP.01.01/1/2025 (2 Januari\u00A02025)',
+    'Juknis PTP Nomor 6/JUKNIS-500.NP.01.1/I/2025 (2 Januari\u00A02025)',
     'Permen ATR/BPN No. 12 Tahun 2021 tentang Pertimbangan Teknis\u00A0Pertanahan',
     'Permen ATR/BPN No. 13 Tahun 2021 tentang Pelaksanaan KKPR dan\u00A0SPPR',
     'PMK No. 180/PMK.02/2021 tentang Jenis dan Tarif PNBP Kebutuhan Mendesak\u00A0ATR/BPN',
@@ -1044,8 +1044,8 @@ export function resolveWizardOutcome(
         channelNote:
           'Lanjutkan perizinan langsung melalui portal OSS-RBA sesuai dokumen yang terbit.',
         legalBasis: isMantuil
-          ? 'Perwali Banjarmasin No. 77/2022 (RDTR KPE Mantuil) & Juknis PTP No. 6/JUKNIS-500.NP.01.01/1/2025'
-          : 'Permen ATR/BPN No. 13/2021 & Juknis PTP No. 6/JUKNIS-500.NP.01.01/1/2025',
+          ? 'Perwali Banjarmasin No. 77/2022 (RDTR KPE Mantuil) & Juknis PTP No. 6/JUKNIS-500.NP.01.1/I/2025'
+          : 'Permen ATR/BPN No. 13/2021 & Juknis PTP No. 6/JUKNIS-500.NP.01.1/I/2025',
         checklistTitle: 'Arsip Dokumen yang Perlu Disimpan',
         checklistSubtitle:
           'Simpan salinan elektronik berikut sebagai bukti kesesuaian ruang Anda:',
@@ -1082,7 +1082,7 @@ export function resolveWizardOutcome(
         channelNote:
           'Ajukan melalui Loket Kantor Pertanahan Kota Banjarmasin dengan membawa berkas berikut.',
         legalBasis:
-          'Permen ATR/BPN No. 12/2021 & Juknis PTP No. 6/JUKNIS-500.NP.01.01/1/2025',
+          'Permen ATR/BPN No. 12/2021 & Juknis PTP No. 6/JUKNIS-500.NP.01.1/I/2025',
         checklistTitle: 'Checklist Persyaratan (PTP.05 — Loket Kantor)',
         checklistSubtitle:
           'Centang berkas yang sudah Anda siapkan sebelum datang ke loket:',
@@ -1140,7 +1140,7 @@ export function resolveWizardOutcome(
       channelNote:
         'Dikoordinasikan melalui Loket Pelayanan & Seksi P2 Kantor Pertanahan Kota Banjarmasin.',
       legalBasis:
-        'Permen ATR/BPN No. 12/2021 & Juknis PTP No. 6/JUKNIS-500.NP.01.01/1/2025',
+        'Permen ATR/BPN No. 12/2021 & Juknis PTP No. 6/JUKNIS-500.NP.01.1/I/2025',
       checklistTitle: 'Checklist Persyaratan (PTP.03 — Proyek Strategis Nasional)',
       checklistSubtitle:
         'Pastikan kelengkapan dokumen instansi & data spasial berikut:',
@@ -1159,7 +1159,7 @@ export function resolveWizardOutcome(
       channelNote:
         'Diajukan melalui Loket Pelayanan Kantor Pertanahan Kota Banjarmasin.',
       legalBasis:
-        'Permen ATR/BPN No. 12/2021 & Juknis PTP No. 6/JUKNIS-500.NP.01.01/1/2025',
+        'Permen ATR/BPN No. 12/2021 & Juknis PTP No. 6/JUKNIS-500.NP.01.1/I/2025',
       checklistTitle: 'Checklist Persyaratan (PTP.04 — Tanah Timbul)',
       checklistSubtitle:
         'Siapkan berkas riwayat penguasaan fisik dan data lokasi berikut:',
@@ -1178,7 +1178,7 @@ export function resolveWizardOutcome(
     channelNote:
       'Diajukan melalui Loket Pelayanan Kantor Pertanahan Kota Banjarmasin.',
     legalBasis:
-      'Permen ATR/BPN No. 12/2021 & Juknis PTP No. 6/JUKNIS-500.NP.01.01/1/2025',
+      'Permen ATR/BPN No. 12/2021 & Juknis PTP No. 6/JUKNIS-500.NP.01.1/I/2025',
     checklistTitle: 'Checklist Persyaratan (PTP.05 — Kebijakan P4T & Hak Tanah)',
     checklistSubtitle: 'Lengkapi seluruh berkas di bawah sebelum menuju loket:',
     documents: siteConfig.wizard.loketBaseDocuments.administrasi,

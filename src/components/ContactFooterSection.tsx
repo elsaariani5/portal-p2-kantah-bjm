@@ -369,55 +369,74 @@ export function ContactFooterSection() {
         </div>
       </section>
 
-      {/* Cinematic Midnight Navy (#071A30) Footer featuring Real Menara Pandang Siring Photo */}
+      {/* Full-Bleed Gradual-Fade Midnight Navy (#071A30) Footer with Real Siring Photo */}
       <footer className="no-print relative overflow-hidden bg-[#071A30] text-white">
-        {/* Atmospheric Real Menara Pandang Siring Panoramic Banner melting seamlessly into #071A30 */}
-        <div className="relative h-[165px] w-full overflow-hidden sm:h-[210px] lg:h-[235px]">
+        {/* Background photo: uncropped twin towers fading smoothly top-to-bottom into #071A30 */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[360px] sm:h-[460px] lg:inset-0 lg:h-full"
+        >
           <img
             src={siteConfig.assets.siringPhoto}
-            alt={siteConfig.assets.siringPhotoAlt}
+            alt=""
             width={1000}
             height={750}
             loading="lazy"
-            className="h-full w-full object-cover object-[50%_54%]"
+            className="h-full w-full object-cover object-[50%_15%] sm:object-[50%_18%] lg:object-[50%_18%]"
           />
+
+          {/* Soft top edge blend from Warm Off-White (#F8F7F4) contact band */}
           <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
+            className="absolute inset-x-0 top-0 h-24 sm:h-28"
             style={{
               background:
-                'linear-gradient(to top, #071A30 0%, rgba(7, 26, 48, 0.78) 32%, rgba(7, 26, 48, 0.28) 68%, rgba(7, 26, 48, 0.18) 100%)',
+                'linear-gradient(to bottom, #F8F7F4 0%, rgba(248, 247, 244, 0.65) 35%, rgba(248, 247, 244, 0) 100%)',
             }}
           />
-          <div className="absolute inset-x-0 bottom-4 z-10 mx-auto flex max-w-6xl items-end justify-between gap-4 px-4 sm:px-6">
-            <div className="flex items-center gap-3">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white p-1 shadow-sheet">
-                <img
-                  src={siteConfig.assets.logoAtrBpn}
-                  alt={siteConfig.assets.logoAlt}
-                  width={40}
-                  height={40}
-                  loading="lazy"
-                  className="h-10 w-10 object-contain"
-                />
-              </span>
-              <div>
-                <p className="font-display text-sm font-extrabold text-white sm:text-base">
-                  {siteConfig.institution.office}
-                </p>
-                <p className="text-xs font-semibold text-[#F5B800]">
-                  {siteConfig.institution.section} · Kota Banjarmasin
-                </p>
-              </div>
-            </div>
-            <span className="hidden text-xs font-semibold text-[#E2ECF7] sm:inline">
-              Menara Pandang Siring · Sungai Martapura
-            </span>
-          </div>
+
+          {/* Mobile/Tablet bottom dissolve into solid #071A30 */}
+          <div
+            className="absolute inset-0 lg:hidden"
+            style={{
+              background:
+                'linear-gradient(to bottom, rgba(7, 26, 48, 0) 0%, rgba(7, 26, 48, 0.14) 36%, rgba(7, 26, 48, 0.78) 64%, rgba(7, 26, 48, 0.96) 82%, #071A30 100%)',
+            }}
+          />
+
+          {/* Desktop full-height continuous top-to-bottom fade into #071A30 */}
+          <div
+            className="absolute inset-0 hidden lg:block"
+            style={{
+              background:
+                'linear-gradient(to bottom, rgba(7, 26, 48, 0) 0%, rgba(7, 26, 48, 0.16) 24%, rgba(7, 26, 48, 0.76) 44%, rgba(7, 26, 48, 0.94) 62%, rgba(7, 26, 48, 0.98) 100%)',
+            }}
+          />
         </div>
 
-        <div className="relative z-10 mx-auto max-w-6xl px-4 pt-8 pb-28 sm:px-6 md:pt-10 md:pb-14">
-          <div className="grid grid-cols-1 gap-9 lg:grid-cols-12">
+        <div className="relative z-10 mx-auto max-w-6xl px-4 pt-64 pb-28 sm:px-6 sm:pt-72 md:pb-14 lg:pt-80">
+          {/* Official Identity Lockup */}
+          <div className="flex items-center gap-3.5 border-b border-[#1D3B5E] pb-7">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white p-1 shadow-sheet">
+              <img
+                src={siteConfig.assets.logoAtrBpn}
+                alt={siteConfig.assets.logoAlt}
+                width={40}
+                height={40}
+                loading="lazy"
+                className="h-10 w-10 object-contain"
+              />
+            </span>
+            <div>
+              <p className="font-display text-base font-extrabold text-white sm:text-lg">
+                {siteConfig.institution.office}
+              </p>
+              <p className="text-xs font-semibold text-[#F5B800] sm:text-sm">
+                {siteConfig.institution.section}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-9 lg:grid-cols-12">
             {/* Column 1: Address, Motto & Survey CTA */}
             <div className="lg:col-span-4">
               <h3 className="font-display text-xs font-extrabold uppercase tracking-wider text-[#F5B800]">
