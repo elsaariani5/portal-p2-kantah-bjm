@@ -3,10 +3,10 @@ import { ArrowRight, ArrowUpRight, Clock } from 'lucide-react';
 import { siteConfig } from '../data/siteConfig';
 
 /**
- * Full-Bleed Real-Photo Editorial Hero + Quick-Launcher Bar:
+ * Full-Bleed Real-Photo Editorial Hero + Compact Quick-Launcher Bar:
  * Uses real facade photograph `/assets/kantor-kantah.png` with directional Deep Navy scrim
- * (left-to-right on desktop, bottom-to-top on mobile so signage at the top stays bright & crisp).
- * Zero SVG illustrations, zero pulsing dots, zero translucent neon pills.
+ * (left-to-right on desktop, bottom-to-top on mobile). Compact first viewport on mobile
+ * so Hero + Quick-Launcher stay airy alongside the top bar and Floating Bottom Dock.
  */
 export function HeroSection() {
   const reduceMotion = useReducedMotion() ?? false;
@@ -14,13 +14,13 @@ export function HeroSection() {
   return (
     <section
       id="beranda"
-      className="no-print bg-[#F8F7F4] pt-3 pb-12 sm:pt-5 sm:pb-16"
+      className="no-print bg-[#F8F7F4] pt-2.5 pb-10 sm:pt-5 sm:pb-14"
     >
       <div className="mx-auto max-w-6xl px-3.5 sm:px-6">
         {/* Rounded Full-Bleed Photo Hero Card */}
-        <div className="relative overflow-hidden rounded-[28px] bg-[#0B3563] text-white shadow-hero">
-          {/* Mobile Real Building Photo Header (Unobstructed top signage + bottom-to-top scrim) */}
-          <div className="relative h-[230px] w-full overflow-hidden sm:h-[300px] lg:hidden">
+        <div className="relative overflow-hidden rounded-[26px] bg-[#0B3563] text-white shadow-hero sm:rounded-[28px]">
+          {/* Mobile Real Building Photo Header (Compact height, crisp top signage) */}
+          <div className="relative h-[195px] w-full overflow-hidden sm:h-[270px] lg:hidden">
             <img
               src={siteConfig.assets.officePhoto}
               alt={siteConfig.assets.officePhotoAlt}
@@ -34,7 +34,7 @@ export function HeroSection() {
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'linear-gradient(to top, #0B3563 0%, rgba(11, 53, 99, 0.85) 26%, rgba(11, 53, 99, 0.14) 58%, rgba(11, 53, 99, 0) 100%)',
+                  'linear-gradient(to top, #0B3563 0%, rgba(11, 53, 99, 0.85) 26%, rgba(11, 53, 99, 0.12) 58%, rgba(11, 53, 99, 0) 100%)',
               }}
             />
           </div>
@@ -66,25 +66,25 @@ export function HeroSection() {
             initial={reduceMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 px-5 pt-2 pb-8 sm:px-8 sm:pb-10 lg:max-w-[560px] lg:px-12 lg:py-16"
+            className="relative z-10 px-5 pt-1 pb-6 sm:px-8 sm:pb-10 lg:max-w-[560px] lg:px-12 lg:py-16"
           >
-            <h1 className="font-display text-[28px] font-extrabold leading-[1.12] tracking-[-0.03em] text-white sm:text-4xl lg:text-[42px]">
+            <h1 className="font-display text-[26px] font-extrabold leading-[1.12] tracking-[-0.03em] text-white sm:text-4xl lg:text-[42px]">
               {siteConfig.hero.title}
             </h1>
 
-            <p className="mt-3 font-display text-base font-bold text-[#F5B800] sm:text-lg">
+            <p className="mt-2.5 font-display text-[15px] font-bold text-[#F5B800] sm:mt-3 sm:text-lg">
               {siteConfig.institution.tagline}
             </p>
 
-            <p className="mt-3 max-w-[50ch] text-sm leading-relaxed text-[#E2ECF7] sm:text-[15px]">
+            <p className="mt-2.5 max-w-[50ch] text-sm leading-relaxed text-[#E2ECF7] sm:mt-3 sm:text-[15px]">
               {siteConfig.hero.subtitle}
             </p>
 
-            {/* Primary & Secondary Actions */}
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            {/* Primary CTA (Single clean focus on mobile; secondary visible from sm+) */}
+            <div className="mt-5 flex flex-col gap-2.5 sm:mt-6 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
               <a
                 href={siteConfig.hero.primaryCta.href}
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#F5B800] px-6 text-sm font-extrabold text-[#071A30] transition-colors duration-150 hover:bg-[#E0A800] active:scale-[0.98]"
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#F5B800] px-6 text-sm font-extrabold text-[#071A30] transition-colors duration-150 hover:bg-[#E0A800] active:scale-[0.98]"
               >
                 <span>{siteConfig.hero.primaryCta.label}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -92,14 +92,14 @@ export function HeroSection() {
 
               <a
                 href={siteConfig.hero.secondaryCta.href}
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border-2 border-[#D4E3F5] bg-[#0B3563] px-6 text-sm font-bold text-white transition-colors duration-150 hover:bg-[#08274B] active:scale-[0.98]"
+                className="hidden min-h-[46px] items-center justify-center gap-2 rounded-full border-2 border-[#D4E3F5] bg-[#0B3563] px-6 text-sm font-bold text-white transition-colors duration-150 hover:bg-[#08274B] active:scale-[0.98] sm:inline-flex"
               >
                 <span>{siteConfig.hero.secondaryCta.label}</span>
               </a>
             </div>
 
-            {/* Clean Static Service Hours & Official Motto (Zero Pulsing Dots) */}
-            <div className="mt-7 flex flex-col gap-2 border-t border-[#245385] pt-5 text-xs text-[#D6E5F5] sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
+            {/* Clean Static Service Hours & Official Motto */}
+            <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[#245385] pt-4 text-xs text-[#D6E5F5] sm:mt-7 sm:pt-5">
               <span className="inline-flex items-center gap-1.5 font-semibold text-white">
                 <Clock
                   className="h-3.5 w-3.5 shrink-0 text-[#F5B800]"
@@ -109,7 +109,7 @@ export function HeroSection() {
                   {siteConfig.institution.serviceHours.fullLabel}
                 </span>
               </span>
-              <span aria-hidden="true" className="hidden text-[#6B96C4] sm:inline">
+              <span aria-hidden="true" className="text-[#6B96C4]">
                 ·
               </span>
               <span className="font-semibold text-[#F5B800]">
@@ -119,37 +119,37 @@ export function HeroSection() {
           </motion.div>
         </div>
 
-        {/* Quick-Launcher Bar — "Mau urus apa hari ini?" */}
+        {/* Compact Quick-Launcher Bar — "Mau urus apa hari ini?" */}
         <nav
           aria-label="Pintasan Cepat Layanan"
-          className="relative z-20 mt-4 rounded-3xl border border-[#DCE3EC] bg-white p-4 shadow-sheet sm:p-5 lg:-mt-7 lg:mx-6"
+          className="relative z-20 mt-3 rounded-2xl border border-[#DCE3EC] bg-white p-3 shadow-sheet sm:mt-4 sm:rounded-3xl sm:p-5 lg:-mt-7 lg:mx-6"
         >
-          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 px-1">
+          <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2 px-1 sm:mb-3">
             <h2 className="font-display text-sm font-extrabold text-[#0B3563] sm:text-base">
               {siteConfig.quickLauncher.heading}
             </h2>
-            <span className="text-xs font-semibold text-[#475569]">
+            <span className="hidden text-xs font-semibold text-[#475569] sm:inline">
               {siteConfig.institution.section}
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
             {siteConfig.quickLauncher.items.map((item) => (
               <a
                 key={item.id}
                 href={item.href}
-                className="group flex min-h-[82px] flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-[#F8F7F4] p-3.5 transition-colors duration-150 hover:border-[#0B3563] hover:bg-white sm:p-4"
+                className="group flex min-h-[66px] flex-col justify-between rounded-xl border border-[#E2E8F0] bg-[#F8F7F4] p-3 transition-colors duration-150 hover:border-[#0B3563] hover:bg-white sm:min-h-[80px] sm:rounded-2xl sm:p-4"
               >
-                <div className="flex items-start justify-between gap-2">
-                  <span className="font-display text-sm font-extrabold leading-snug text-[#0F172A] group-hover:text-[#0B3563]">
+                <div className="flex items-start justify-between gap-1.5">
+                  <span className="font-display text-[13px] font-extrabold leading-snug text-[#0F172A] group-hover:text-[#0B3563] sm:text-sm">
                     {item.title}
                   </span>
                   <ArrowUpRight
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[#64748B] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0B3563]"
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#475569] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0B3563] sm:h-4 sm:w-4"
                     aria-hidden="true"
                   />
                 </div>
-                <span className="mt-2 block text-xs leading-snug text-[#475569]">
+                <span className="mt-1 hidden text-xs leading-snug text-[#475569] sm:block">
                   {item.hint}
                 </span>
               </a>

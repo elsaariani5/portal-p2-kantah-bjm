@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   Download,
   ExternalLink,
+  Info,
   Layers,
   Map as MapIcon,
   RotateCcw,
@@ -527,6 +528,17 @@ export function PolygonSection() {
           </div>
         </div>
 
+        {/* Parcel Geometry Rule (Juknis PTP 2025: 1 contiguous polygon in Kota Banjarmasin) */}
+        <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-[#DCE3EC] bg-white px-4 py-3 text-xs leading-relaxed text-[#1E293B] sm:text-sm">
+          <Info
+            className="mt-0.5 h-4 w-4 shrink-0 text-[#0B3563]"
+            aria-hidden="true"
+          />
+          <p className="max-w-[70ch] font-medium">
+            {siteConfig.polygon.parcelRule}
+          </p>
+        </div>
+
         {/* Tab Panels */}
         <AnimatePresence mode="wait">
           {activeTab === 'panduan' ? (
@@ -928,7 +940,7 @@ export function PolygonSection() {
                         {item.formatBadge}
                       </span>
                     </div>
-                    <p className="mt-1 text-sm text-[#475569]">
+                    <p className="mt-1 max-w-[66ch] text-sm text-[#475569]">
                       {item.plainSummary}{' '}
                       <span className="text-xs font-semibold text-[#475569]">
                         ({item.reference})

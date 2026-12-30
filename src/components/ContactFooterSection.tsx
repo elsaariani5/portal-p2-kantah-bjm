@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   Check,
@@ -12,6 +12,8 @@ import {
   MapPin,
   MessageCircle,
   PhoneCall,
+  Scale,
+  X,
 } from 'lucide-react';
 import {
   siteConfig,
@@ -84,9 +86,60 @@ export function ContactFooterSection() {
   const [locationText, setLocationText] = useState('');
   const [extraNote, setExtraNote] = useState('');
   const [docsOpen, setDocsOpen] = useState(false);
+  const [regulationsOpen, setRegulationsOpen] = useState(false);
 
   const docsPanelId = useId();
+  const regulationsTitleId = useId();
+  const regulationsDialogRef = useRef<HTMLDialogElement>(null);
   const reduceMotion = useReducedMotion() ?? false;
+
+  useEffect(() => {
+    const dialog = regulationsDialogRef.current;
+    if (!dialog) return;
+
+    if (regulationsOpen) {
+      if (!dialog.open) dialog.showModal();
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [regulationsOpen]);
+
+  useEffect(() => {
+    const dialog = regulationsDialogRef.current;
+    if (!dialog) return;
+
+    const handleClose = () => setRegulationsOpen(false);
+    dialog.addEventListener('close', handleClose);
+
+    if ('closedBy' in HTMLDialogElement.prototype) {
+      return () => dialog.removeEventListener('close', handleClose);
+    }
+
+    let pressedOutside = false;
+    const isOutside = (e: PointerEvent) => {
+      const r = dialog.getBoundingClientRect();
+      return (
+        e.clientX < r.left ||
+        e.clientX > r.right ||
+        e.clientY < r.top ||
+        e.clientY > r.bottom
+      );
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      pressedOutside = isOutside(e);
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      if (pressedOutside && isOutside(e) && dialog.open) dialog.close();
+    };
+
+    dialog.addEventListener('pointerdown', onPointerDown);
+    dialog.addEventListener('pointerup', onPointerUp);
+    return () => {
+      dialog.removeEventListener('close', handleClose);
+      dialog.removeEventListener('pointerdown', onPointerDown);
+      dialog.removeEventListener('pointerup', onPointerUp);
+    };
+  }, []);
 
   const handleSubmitWa = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -369,12 +422,12 @@ export function ContactFooterSection() {
         </div>
       </section>
 
-      {/* Full-Bleed Gradual-Fade Midnight Navy (#071A30) Footer with Real Siring Photo */}
+      {/* Compact Full-Bleed Gradual-Fade Midnight Navy (#071A30) Footer with Real Siring Photo */}
       <footer className="no-print relative overflow-hidden bg-[#071A30] text-white">
-        {/* Background photo: uncropped twin towers fading smoothly top-to-bottom into #071A30 */}
+        {/* Background photo: full-width Menara Pandang Siring fading cleanly top-to-bottom into #071A30 */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[360px] sm:h-[460px] lg:inset-0 lg:h-full"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[190px] sm:h-[210px] lg:inset-0 lg:h-full"
         >
           <img
             src={siteConfig.assets.siringPhoto}
@@ -382,100 +435,116 @@ export function ContactFooterSection() {
             width={1000}
             height={750}
             loading="lazy"
-            className="h-full w-full object-cover object-[50%_15%] sm:object-[50%_18%] lg:object-[50%_18%]"
+            className="h-full w-full object-cover object-[50%_18%]"
           />
 
           {/* Soft top edge blend from Warm Off-White (#F8F7F4) contact band */}
           <div
-            className="absolute inset-x-0 top-0 h-24 sm:h-28"
+            className="absolute inset-x-0 top-0 h-10 sm:h-11"
             style={{
               background:
-                'linear-gradient(to bottom, #F8F7F4 0%, rgba(248, 247, 244, 0.65) 35%, rgba(248, 247, 244, 0) 100%)',
+                'linear-gradient(to bottom, #F8F7F4 0%, rgba(248, 247, 244, 0.55) 40%, rgba(248, 247, 244, 0) 100%)',
             }}
           />
 
-          {/* Mobile/Tablet bottom dissolve into solid #071A30 */}
+          {/* Mobile/Tablet smooth bottom dissolve into solid #071A30 */}
           <div
             className="absolute inset-0 lg:hidden"
             style={{
               background:
-                'linear-gradient(to bottom, rgba(7, 26, 48, 0) 0%, rgba(7, 26, 48, 0.14) 36%, rgba(7, 26, 48, 0.78) 64%, rgba(7, 26, 48, 0.96) 82%, #071A30 100%)',
+                'linear-gradient(to bottom, rgba(7, 26, 48, 0) 0%, rgba(7, 26, 48, 0.22) 28%, rgba(7, 26, 48, 0.88) 49%, rgba(7, 26, 48, 0.98) 76%, #071A30 100%)',
             }}
           />
 
-          {/* Desktop full-height continuous top-to-bottom fade into #071A30 */}
+          {/* Desktop full-height continuous top-to-bottom fade into solid #071A30 */}
           <div
             className="absolute inset-0 hidden lg:block"
             style={{
               background:
-                'linear-gradient(to bottom, rgba(7, 26, 48, 0) 0%, rgba(7, 26, 48, 0.16) 24%, rgba(7, 26, 48, 0.76) 44%, rgba(7, 26, 48, 0.94) 62%, rgba(7, 26, 48, 0.98) 100%)',
+                'linear-gradient(to bottom, rgba(7, 26, 48, 0) 0%, rgba(7, 26, 48, 0.18) 18%, rgba(7, 26, 48, 0.88) 31%, rgba(7, 26, 48, 0.97) 48%, #071A30 100%)',
             }}
           />
         </div>
 
-        <div className="relative z-10 mx-auto max-w-6xl px-4 pt-64 pb-28 sm:px-6 sm:pt-72 md:pb-14 lg:pt-80">
-          {/* Official Identity Lockup */}
-          <div className="flex items-center gap-3.5 border-b border-[#1D3B5E] pb-7">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white p-1 shadow-sheet">
-              <img
-                src={siteConfig.assets.logoAtrBpn}
-                alt={siteConfig.assets.logoAlt}
-                width={40}
-                height={40}
-                loading="lazy"
-                className="h-10 w-10 object-contain"
-              />
-            </span>
-            <div>
-              <p className="font-display text-base font-extrabold text-white sm:text-lg">
-                {siteConfig.institution.office}
-              </p>
-              <p className="text-xs font-semibold text-[#F5B800] sm:text-sm">
-                {siteConfig.institution.section}
-              </p>
-            </div>
-          </div>
+        <div className="relative z-10 mx-auto max-w-6xl px-4 pt-24 pb-[88px] sm:px-6 sm:pt-28 md:pb-7 lg:pt-28">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-8">
+            {/* Left Column: Identity Lockup, Address, Motto & Compact Action Pills */}
+            <div className="lg:col-span-6">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white p-1 shadow-sheet sm:h-11 sm:w-11">
+                  <img
+                    src={siteConfig.assets.logoAtrBpn}
+                    alt={siteConfig.assets.logoAlt}
+                    width={36}
+                    height={36}
+                    loading="lazy"
+                    className="h-8 w-8 object-contain sm:h-9 sm:w-9"
+                  />
+                </span>
+                <div className="min-w-0">
+                  <p className="font-display text-sm font-extrabold text-white sm:text-base">
+                    {siteConfig.institution.office}
+                  </p>
+                  <p className="text-xs font-semibold text-[#F5B800]">
+                    {siteConfig.institution.section}
+                  </p>
+                </div>
+              </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-9 lg:grid-cols-12">
-            {/* Column 1: Address, Motto & Survey CTA */}
-            <div className="lg:col-span-4">
-              <h3 className="font-display text-xs font-extrabold uppercase tracking-wider text-[#F5B800]">
-                Alamat & Layanan
-              </h3>
-              <p className="mt-3.5 text-xs leading-relaxed text-[#E2ECF7]">
+              <p className="mt-2.5 max-w-[54ch] text-xs leading-relaxed text-[#E2ECF7]">
                 {siteConfig.institution.address}
               </p>
-              <p className="tabular-nums mt-2 text-xs font-semibold text-[#D6E5F5]">
-                Jam Loket: {siteConfig.institution.serviceHours.fullLabel}
-              </p>
-              <p className="mt-2.5 text-xs font-extrabold text-[#F5B800]">
-                &ldquo;{siteConfig.institution.motto}&rdquo;
+              <p className="tabular-nums mt-1 text-xs font-semibold text-[#D6E5F5]">
+                Jam Loket: {siteConfig.institution.serviceHours.fullLabel} ·{' '}
+                <span className="font-extrabold text-[#F5B800]">
+                  &ldquo;{siteConfig.institution.motto}&rdquo;
+                </span>
               </p>
 
-              <a
-                href={siteConfig.links.surveiKepuasan}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-5 inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#F5B800] px-5 text-sm font-extrabold text-[#071A30] transition-colors hover:bg-[#E0A800]"
-              >
-                <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
-                <span>Isi Survei Kepuasan</span>
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
+              <div className="mt-3.5 flex flex-wrap items-center gap-2">
+                <a
+                  href={siteConfig.links.surveiKepuasan}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full bg-[#F5B800] px-3.5 text-xs font-extrabold text-[#071A30] transition-colors hover:bg-[#E0A800] sm:px-4"
+                >
+                  <ClipboardCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Isi Survei Kepuasan</span>
+                  <ExternalLink
+                    className="hidden h-3.5 w-3.5 shrink-0 sm:inline"
+                    aria-hidden="true"
+                  />
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => setRegulationsOpen(true)}
+                  className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full border border-[#335C8A] bg-[#0B284A] px-3 text-xs font-bold text-white transition-colors hover:border-[#F5B800] hover:text-[#F5B800] sm:px-4"
+                >
+                  <Scale
+                    className="hidden h-3.5 w-3.5 shrink-0 text-[#F5B800] sm:inline"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    Dasar Hukum ({siteConfig.regulations.length} Regulasi)
+                  </span>
+                </button>
+              </div>
             </div>
 
-            {/* Column 2: Official Contacts & Social Channels */}
-            <div className="lg:col-span-4">
+            {/* Right Column: Official Contacts (2x2 on sm+) + 1-Row Compact Socials */}
+            <div className="lg:col-span-6 lg:pt-0.5">
               <h3 className="font-display text-xs font-extrabold uppercase tracking-wider text-[#F5B800]">
-                Kontak & Media Sosial
+                Kontak Resmi & Media Sosial
               </h3>
-              <ul className="mt-3.5 space-y-2 text-xs font-medium text-[#EFF5FC]">
+
+              <ul className="mt-2 grid grid-cols-1 gap-x-4 gap-y-0.5 text-xs font-medium text-[#EFF5FC] sm:grid-cols-2">
                 <li>
                   <a
                     href={siteConfig.links.waAdminP2}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[34px] items-center gap-2 hover:text-[#F5B800] hover:underline"
+                    className="inline-flex min-h-[32px] items-center gap-2 hover:text-[#F5B800] hover:underline"
                   >
                     <MessageCircle
                       className="h-3.5 w-3.5 shrink-0 text-[#F5B800]"
@@ -491,21 +560,21 @@ export function ContactFooterSection() {
                     href={siteConfig.links.waPengaduan}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[34px] items-center gap-2 hover:text-[#F5B800] hover:underline"
+                    className="inline-flex min-h-[32px] items-center gap-2 hover:text-[#F5B800] hover:underline"
                   >
                     <PhoneCall
                       className="h-3.5 w-3.5 shrink-0 text-[#F5B800]"
                       aria-hidden="true"
                     />
                     <span className="tabular-nums">
-                      Hotline Pengaduan: {siteConfig.links.waPengaduanDisplay}
+                      Pengaduan: {siteConfig.links.waPengaduanDisplay}
                     </span>
                   </a>
                 </li>
                 <li>
                   <a
                     href={`mailto:${siteConfig.links.email}`}
-                    className="inline-flex min-h-[34px] items-center gap-2 hover:text-[#F5B800] hover:underline"
+                    className="inline-flex min-h-[32px] items-center gap-2 hover:text-[#F5B800] hover:underline"
                   >
                     <Mail
                       className="h-3.5 w-3.5 shrink-0 text-[#F5B800]"
@@ -519,7 +588,7 @@ export function ContactFooterSection() {
                     href={siteConfig.links.websiteInduk}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[34px] items-center gap-2 hover:text-[#F5B800] hover:underline"
+                    className="inline-flex min-h-[32px] items-center gap-2 hover:text-[#F5B800] hover:underline"
                   >
                     <Globe
                       className="h-3.5 w-3.5 shrink-0 text-[#F5B800]"
@@ -530,35 +599,34 @@ export function ContactFooterSection() {
                 </li>
               </ul>
 
-              <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1.5 border-t border-[#1D3B5E] pt-3.5 text-xs font-medium text-[#D6E5F5]">
-                {siteConfig.socials.map((soc) => (
-                  <a
+              <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-[#1D3B5E] pt-2 text-xs font-semibold text-[#D6E5F5]">
+                {siteConfig.socials.map((soc, idx) => (
+                  <span
                     key={soc.platform}
-                    href={soc.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-[#F5B800] hover:underline"
+                    className="inline-flex items-center gap-2"
                   >
-                    {soc.platform} ({soc.handle})
-                  </a>
+                    {idx > 0 && (
+                      <span aria-hidden="true" className="text-[#6488B2]">
+                        ·
+                      </span>
+                    )}
+                    <a
+                      href={soc.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={`${soc.platform} (${soc.handle})`}
+                      aria-label={`${soc.platform} resmi Kantah Banjarmasin (${soc.handle})`}
+                      className="inline-flex min-h-[30px] items-center hover:text-[#F5B800] hover:underline"
+                    >
+                      {soc.platform}
+                    </a>
+                  </span>
                 ))}
               </div>
             </div>
-
-            {/* Column 3: Legal Basis */}
-            <div className="lg:col-span-4">
-              <h3 className="font-display text-xs font-extrabold uppercase tracking-wider text-[#F5B800]">
-                Dasar Hukum
-              </h3>
-              <ul className="mt-3.5 space-y-1.5 text-xs leading-relaxed text-[#E2ECF7]">
-                {siteConfig.regulations.map((reg) => (
-                  <li key={reg}>· {reg}</li>
-                ))}
-              </ul>
-            </div>
           </div>
 
-          <div className="mt-9 flex flex-col justify-between gap-2 border-t border-[#1D3B5E] pt-5 text-xs text-[#C8DCF0] sm:flex-row sm:items-center">
+          <div className="mt-4 flex flex-col justify-between gap-1 border-t border-[#1D3B5E] pt-3.5 text-xs text-[#C8DCF0] sm:flex-row sm:items-center">
             <p>
               &copy; {new Date().getFullYear()} {siteConfig.institution.office}{' '}
               — {siteConfig.institution.section}
@@ -567,6 +635,66 @@ export function ContactFooterSection() {
           </div>
         </div>
       </footer>
+
+      {/* Native HTML <dialog> for 7 Official Legal Regulations (Dasar Hukum) */}
+      <dialog
+        ref={regulationsDialogRef}
+        aria-labelledby={regulationsTitleId}
+        {...({ closedby: 'any' } as Record<string, string>)}
+        className="m-auto max-h-[86dvh] w-[calc(100%-1.5rem)] max-w-xl overflow-y-auto rounded-3xl border border-[#DCE3EC] bg-white p-0 text-[#0F172A] shadow-hero"
+      >
+        <div>
+          <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#E2E8F0] bg-white px-5 py-4 sm:px-6">
+            <div>
+              <p className="text-xs font-bold text-[#475569]">
+                Acuan Regulasi Resmi Layanan PTP
+              </p>
+              <h3
+                id={regulationsTitleId}
+                className="mt-0.5 font-display text-lg font-extrabold text-[#0B3563]"
+              >
+                Dasar Hukum ({siteConfig.regulations.length} Regulasi)
+              </h3>
+            </div>
+            <form method="dialog">
+              <button
+                type="submit"
+                aria-label="Tutup daftar dasar hukum"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#334155] transition-colors hover:bg-[#EEF2F6] hover:text-[#0F172A]"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </form>
+          </div>
+
+          <div className="p-5 sm:p-6">
+            <ol className="divide-y divide-[#E2E8F0] text-sm leading-relaxed text-[#1E293B]">
+              {siteConfig.regulations.map((reg, index) => (
+                <li
+                  key={reg}
+                  className="flex items-start gap-3 py-3 first:pt-0 last:pb-0"
+                >
+                  <span className="tabular-nums mt-0.5 font-display text-xs font-extrabold text-[#0B3563]">
+                    0{index + 1}
+                  </span>
+                  <span>{reg}</span>
+                </li>
+              ))}
+            </ol>
+
+            <div className="mt-5 flex justify-end border-t border-[#E2E8F0] pt-4">
+              <form method="dialog">
+                <button
+                  type="submit"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#0B3563] px-5 text-sm font-bold text-white transition-colors hover:bg-[#08274B]"
+                >
+                  Tutup
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </dialog>
     </>
   );
 }

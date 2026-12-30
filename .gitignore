@@ -22,3 +22,7 @@ pnpm-debug.log*
 Thumbs.db
 .vscode/*
 !.vscode/extensions.json
+
+# Local reference documents
+_file_reference/
+_reference_file/

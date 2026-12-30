@@ -213,13 +213,20 @@ export function WorkflowSection() {
           {/* Left: Interactive Horizontal Progress Stepper (01–05) on Desktop / Vertical on Mobile */}
           <div className="lg:col-span-7">
             <div className="rounded-3xl border border-[#1E4F87] bg-[#08274B] p-5 sm:p-7">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1A4578] pb-4">
-                <h3 className="font-display text-sm font-extrabold text-white sm:text-base">
-                  {mode === 'online'
-                    ? 'OSS-RBA → GISTARU-KKPR → KKP-Web → SIMPONI'
-                    : 'Alur Pengajuan di Loket Kantor Pertanahan'}
-                </h3>
-                <span className="rounded-full bg-[#F5B800] px-3 py-0.5 text-xs font-extrabold text-[#071A30]">
+              <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#1A4578] pb-4">
+                <div>
+                  <h3 className="font-display text-sm font-extrabold text-white sm:text-base">
+                    {mode === 'online'
+                      ? 'Alur Pengajuan Online lewat OSS-RBA'
+                      : 'Alur Pengajuan di Loket Kantor Pertanahan'}
+                  </h3>
+                  <p className="mt-0.5 text-xs text-[#B5CEE8]">
+                    {mode === 'online'
+                      ? siteConfig.workflow.onlineSubtitle
+                      : siteConfig.workflow.loketSubtitle}
+                  </p>
+                </div>
+                <span className="shrink-0 rounded-full bg-[#F5B800] px-3 py-0.5 text-xs font-extrabold text-[#071A30]">
                   {mode === 'online' ? 'PTP.01' : 'PTP.02 – PTP.05'}
                 </span>
               </div>
