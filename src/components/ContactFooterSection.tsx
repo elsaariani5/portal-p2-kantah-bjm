@@ -422,12 +422,12 @@ export function ContactFooterSection() {
         </div>
       </section>
 
-      {/* Compact Full-Bleed Gradual-Fade Midnight Navy (#071A30) Footer with Real Siring Photo */}
-      <footer className="no-print relative overflow-hidden bg-[#071A30] text-white">
-        {/* Background photo: full-width Menara Pandang Siring fading cleanly top-to-bottom into #071A30 */}
+      {/* Crisp Solid Midnight Navy (#071A30) Footer with Sharp Siring Visual */}
+      <footer className="no-print relative overflow-hidden border-t-2 border-[#F5B800] bg-[#071A30] text-white">
+        {/* Mobile (< 768px): Sharp full-width panoramic photo strip at top, thin bottom blend only */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[190px] sm:h-[210px] lg:inset-0 lg:h-full"
+          className="relative h-32 w-full overflow-hidden md:hidden"
         >
           <img
             src={siteConfig.assets.siringPhoto}
@@ -435,41 +435,51 @@ export function ContactFooterSection() {
             width={1000}
             height={750}
             loading="lazy"
-            className="h-full w-full object-cover object-[50%_18%]"
+            className="h-full w-full object-cover object-[50%_28%]"
           />
-
-          {/* Soft top edge blend from Warm Off-White (#F8F7F4) contact band */}
           <div
-            className="absolute inset-x-0 top-0 h-10 sm:h-11"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-8"
             style={{
               background:
-                'linear-gradient(to bottom, #F8F7F4 0%, rgba(248, 247, 244, 0.55) 40%, rgba(248, 247, 244, 0) 100%)',
-            }}
-          />
-
-          {/* Mobile/Tablet smooth bottom dissolve into solid #071A30 */}
-          <div
-            className="absolute inset-0 lg:hidden"
-            style={{
-              background:
-                'linear-gradient(to bottom, rgba(7, 26, 48, 0) 0%, rgba(7, 26, 48, 0.22) 28%, rgba(7, 26, 48, 0.88) 49%, rgba(7, 26, 48, 0.98) 76%, #071A30 100%)',
-            }}
-          />
-
-          {/* Desktop full-height continuous top-to-bottom fade into solid #071A30 */}
-          <div
-            className="absolute inset-0 hidden lg:block"
-            style={{
-              background:
-                'linear-gradient(to bottom, rgba(7, 26, 48, 0) 0%, rgba(7, 26, 48, 0.18) 18%, rgba(7, 26, 48, 0.88) 31%, rgba(7, 26, 48, 0.97) 48%, #071A30 100%)',
+                'linear-gradient(to bottom, rgba(7, 26, 48, 0) 0%, #071A30 100%)',
             }}
           />
         </div>
 
-        <div className="relative z-10 mx-auto max-w-6xl px-4 pt-24 pb-[88px] sm:px-6 sm:pt-28 md:pb-7 lg:pt-28">
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-8">
+        {/* Desktop (>= 768px): Crisp right-side Siring photo with horizontal left-to-right fade + subtle bottom vignette */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 hidden w-[38%] overflow-hidden md:block lg:w-[40%]"
+        >
+          <img
+            src={siteConfig.assets.siringPhoto}
+            alt=""
+            width={1000}
+            height={750}
+            loading="lazy"
+            className="h-full w-full object-cover object-center"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(to right, #071A30 0%, rgba(7, 26, 48, 0.72) 34%, rgba(7, 26, 48, 0.14) 100%)',
+            }}
+          />
+          <div
+            className="absolute inset-x-0 bottom-0 h-20"
+            style={{
+              background:
+                'linear-gradient(to top, #071A30 0%, rgba(7, 26, 48, 0.85) 45%, rgba(7, 26, 48, 0) 100%)',
+            }}
+          />
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-6xl px-4 pt-5 pb-24 sm:px-6 md:py-9">
+          {/* Content constrained to left-center on desktop so text stays 100% over solid navy */}
+          <div className="grid grid-cols-1 gap-5 md:max-w-[64%] lg:max-w-[66%] lg:grid-cols-12 lg:items-start lg:gap-7">
             {/* Left Column: Identity Lockup, Address, Motto & Compact Action Pills */}
-            <div className="lg:col-span-6">
+            <div className="lg:col-span-7">
               <div className="flex items-center gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white p-1 shadow-sheet sm:h-11 sm:w-11">
                   <img
@@ -491,7 +501,7 @@ export function ContactFooterSection() {
                 </div>
               </div>
 
-              <p className="mt-2.5 max-w-[54ch] text-xs leading-relaxed text-[#E2ECF7]">
+              <p className="mt-2.5 max-w-[48ch] text-xs leading-relaxed text-[#E2ECF7]">
                 {siteConfig.institution.address}
               </p>
               <p className="tabular-nums mt-1 text-xs font-semibold text-[#D6E5F5]">
@@ -508,7 +518,10 @@ export function ContactFooterSection() {
                   rel="noopener noreferrer"
                   className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full bg-[#F5B800] px-3.5 text-xs font-extrabold text-[#071A30] transition-colors hover:bg-[#E0A800] sm:px-4"
                 >
-                  <ClipboardCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <ClipboardCheck
+                    className="h-3.5 w-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
                   <span>Isi Survei Kepuasan</span>
                   <ExternalLink
                     className="hidden h-3.5 w-3.5 shrink-0 sm:inline"
@@ -532,19 +545,19 @@ export function ContactFooterSection() {
               </div>
             </div>
 
-            {/* Right Column: Official Contacts (2x2 on sm+) + 1-Row Compact Socials */}
-            <div className="lg:col-span-6 lg:pt-0.5">
+            {/* Right Content Column: Official Contacts + 1-Row Compact Socials */}
+            <div className="lg:col-span-5 lg:pt-0.5">
               <h3 className="font-display text-xs font-extrabold uppercase tracking-wider text-[#F5B800]">
                 Kontak Resmi & Media Sosial
               </h3>
 
-              <ul className="mt-2 grid grid-cols-1 gap-x-4 gap-y-0.5 text-xs font-medium text-[#EFF5FC] sm:grid-cols-2">
+              <ul className="mt-2 space-y-0.5 text-xs font-medium text-[#EFF5FC]">
                 <li>
                   <a
                     href={siteConfig.links.waAdminP2}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[32px] items-center gap-2 hover:text-[#F5B800] hover:underline"
+                    className="inline-flex min-h-[30px] items-center gap-2 hover:text-[#F5B800] hover:underline"
                   >
                     <MessageCircle
                       className="h-3.5 w-3.5 shrink-0 text-[#F5B800]"
@@ -560,7 +573,7 @@ export function ContactFooterSection() {
                     href={siteConfig.links.waPengaduan}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[32px] items-center gap-2 hover:text-[#F5B800] hover:underline"
+                    className="inline-flex min-h-[30px] items-center gap-2 hover:text-[#F5B800] hover:underline"
                   >
                     <PhoneCall
                       className="h-3.5 w-3.5 shrink-0 text-[#F5B800]"
@@ -574,7 +587,7 @@ export function ContactFooterSection() {
                 <li>
                   <a
                     href={`mailto:${siteConfig.links.email}`}
-                    className="inline-flex min-h-[32px] items-center gap-2 hover:text-[#F5B800] hover:underline"
+                    className="inline-flex min-h-[30px] items-center gap-2 hover:text-[#F5B800] hover:underline"
                   >
                     <Mail
                       className="h-3.5 w-3.5 shrink-0 text-[#F5B800]"
@@ -588,7 +601,7 @@ export function ContactFooterSection() {
                     href={siteConfig.links.websiteInduk}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[32px] items-center gap-2 hover:text-[#F5B800] hover:underline"
+                    className="inline-flex min-h-[30px] items-center gap-2 hover:text-[#F5B800] hover:underline"
                   >
                     <Globe
                       className="h-3.5 w-3.5 shrink-0 text-[#F5B800]"
@@ -626,7 +639,7 @@ export function ContactFooterSection() {
             </div>
           </div>
 
-          <div className="mt-4 flex flex-col justify-between gap-1 border-t border-[#1D3B5E] pt-3.5 text-xs text-[#C8DCF0] sm:flex-row sm:items-center">
+          <div className="mt-6 flex flex-col justify-between gap-1 border-t border-[#1D3B5E] pt-3.5 text-xs text-[#C8DCF0] sm:flex-row sm:items-center">
             <p>
               &copy; {new Date().getFullYear()} {siteConfig.institution.office}{' '}
               — {siteConfig.institution.section}
