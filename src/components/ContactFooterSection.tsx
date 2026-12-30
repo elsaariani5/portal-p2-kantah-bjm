@@ -422,12 +422,12 @@ export function ContactFooterSection() {
         </div>
       </section>
 
-      {/* Crisp Solid Midnight Navy (#071A30) Footer with Sharp Siring Visual */}
+      {/* Unified Full-Bleed Midnight Navy (#071A30) Footer with Siring Backdrop */}
       <footer className="no-print relative overflow-hidden border-t-2 border-[#F5B800] bg-[#071A30] text-white">
-        {/* Mobile (< 768px): Sharp full-width panoramic photo strip at top, thin bottom blend only */}
+        {/* Full-bleed background photo shared across Desktop & Mobile */}
         <div
           aria-hidden="true"
-          className="relative h-32 w-full overflow-hidden md:hidden"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
         >
           <img
             src={siteConfig.assets.siringPhoto}
@@ -435,51 +435,41 @@ export function ContactFooterSection() {
             width={1000}
             height={750}
             loading="lazy"
-            className="h-full w-full object-cover object-[50%_28%]"
+            className="h-full w-full object-cover object-[center_22%] md:object-[center_35%]"
           />
+
+          {/* Mobile multi-stop bottom-to-top Midnight Navy gradient */}
           <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-8"
+            className="absolute inset-0 md:hidden"
             style={{
               background:
-                'linear-gradient(to bottom, rgba(7, 26, 48, 0) 0%, #071A30 100%)',
+                'linear-gradient(to top, rgba(7, 26, 48, 0.98) 0%, rgba(7, 26, 48, 0.94) 38%, rgba(7, 26, 48, 0.84) 75%, rgba(7, 26, 48, 0.68) 100%)',
+            }}
+          />
+
+          {/* Desktop multi-stop bottom-to-top Midnight Navy gradient */}
+          <div
+            className="absolute inset-0 hidden md:block"
+            style={{
+              background:
+                'linear-gradient(to top, rgba(7, 26, 48, 0.98) 0%, rgba(7, 26, 48, 0.94) 38%, rgba(7, 26, 48, 0.84) 75%, rgba(7, 26, 48, 0.62) 100%)',
+            }}
+          />
+
+          {/* Subtle top navy vignette easing transition from gold border into sky */}
+          <div
+            className="absolute inset-x-0 top-0 h-16 md:h-20"
+            style={{
+              background:
+                'linear-gradient(to bottom, rgba(7, 26, 48, 0.42) 0%, rgba(7, 26, 48, 0) 100%)',
             }}
           />
         </div>
 
-        {/* Desktop (>= 768px): Crisp right-side Siring photo with horizontal left-to-right fade + subtle bottom vignette */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 hidden w-[38%] overflow-hidden md:block lg:w-[40%]"
-        >
-          <img
-            src={siteConfig.assets.siringPhoto}
-            alt=""
-            width={1000}
-            height={750}
-            loading="lazy"
-            className="h-full w-full object-cover object-center"
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(to right, #071A30 0%, rgba(7, 26, 48, 0.72) 34%, rgba(7, 26, 48, 0.14) 100%)',
-            }}
-          />
-          <div
-            className="absolute inset-x-0 bottom-0 h-20"
-            style={{
-              background:
-                'linear-gradient(to top, #071A30 0%, rgba(7, 26, 48, 0.85) 45%, rgba(7, 26, 48, 0) 100%)',
-            }}
-          />
-        </div>
-
-        <div className="relative z-10 mx-auto max-w-6xl px-4 pt-5 pb-24 sm:px-6 md:py-9">
-          {/* Content constrained to left-center on desktop so text stays 100% over solid navy */}
-          <div className="grid grid-cols-1 gap-5 md:max-w-[64%] lg:max-w-[66%] lg:grid-cols-12 lg:items-start lg:gap-7">
+        <div className="relative z-10 mx-auto max-w-6xl px-4 pt-12 pb-[calc(8rem+env(safe-area-inset-bottom))] sm:px-6 md:pt-20 md:pb-9">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
             {/* Left Column: Identity Lockup, Address, Motto & Compact Action Pills */}
-            <div className="lg:col-span-7">
+            <div className="lg:col-span-6">
               <div className="flex items-center gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white p-1 shadow-sheet sm:h-11 sm:w-11">
                   <img
@@ -501,7 +491,7 @@ export function ContactFooterSection() {
                 </div>
               </div>
 
-              <p className="mt-2.5 max-w-[48ch] text-xs leading-relaxed text-[#E2ECF7]">
+              <p className="mt-2.5 max-w-[54ch] text-xs leading-relaxed text-[#E2ECF7]">
                 {siteConfig.institution.address}
               </p>
               <p className="tabular-nums mt-1 text-xs font-semibold text-[#D6E5F5]">
@@ -545,19 +535,19 @@ export function ContactFooterSection() {
               </div>
             </div>
 
-            {/* Right Content Column: Official Contacts + 1-Row Compact Socials */}
-            <div className="lg:col-span-5 lg:pt-0.5">
+            {/* Right Column: Official Contacts (2x2 on sm+) + 1-Row Compact Socials */}
+            <div className="lg:col-span-6 lg:pt-0.5">
               <h3 className="font-display text-xs font-extrabold uppercase tracking-wider text-[#F5B800]">
                 Kontak Resmi & Media Sosial
               </h3>
 
-              <ul className="mt-2 space-y-0.5 text-xs font-medium text-[#EFF5FC]">
+              <ul className="mt-2 grid grid-cols-1 gap-x-4 gap-y-0.5 text-xs font-medium text-[#EFF5FC] sm:grid-cols-2">
                 <li>
                   <a
                     href={siteConfig.links.waAdminP2}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[30px] items-center gap-2 hover:text-[#F5B800] hover:underline"
+                    className="inline-flex min-h-[32px] items-center gap-2 hover:text-[#F5B800] hover:underline"
                   >
                     <MessageCircle
                       className="h-3.5 w-3.5 shrink-0 text-[#F5B800]"
@@ -573,7 +563,7 @@ export function ContactFooterSection() {
                     href={siteConfig.links.waPengaduan}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[30px] items-center gap-2 hover:text-[#F5B800] hover:underline"
+                    className="inline-flex min-h-[32px] items-center gap-2 hover:text-[#F5B800] hover:underline"
                   >
                     <PhoneCall
                       className="h-3.5 w-3.5 shrink-0 text-[#F5B800]"
@@ -587,7 +577,7 @@ export function ContactFooterSection() {
                 <li>
                   <a
                     href={`mailto:${siteConfig.links.email}`}
-                    className="inline-flex min-h-[30px] items-center gap-2 hover:text-[#F5B800] hover:underline"
+                    className="inline-flex min-h-[32px] items-center gap-2 hover:text-[#F5B800] hover:underline"
                   >
                     <Mail
                       className="h-3.5 w-3.5 shrink-0 text-[#F5B800]"
@@ -601,7 +591,7 @@ export function ContactFooterSection() {
                     href={siteConfig.links.websiteInduk}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[30px] items-center gap-2 hover:text-[#F5B800] hover:underline"
+                    className="inline-flex min-h-[32px] items-center gap-2 hover:text-[#F5B800] hover:underline"
                   >
                     <Globe
                       className="h-3.5 w-3.5 shrink-0 text-[#F5B800]"
